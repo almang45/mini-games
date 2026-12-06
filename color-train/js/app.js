@@ -275,6 +275,11 @@
     KIDS.speak(t("great"), 300);
     if (!KIDS.reducedMotion.matches) buildEl.classList.add("is-leaving");
     renderRounds();
+    // Save now, not after the train leaves, so closing the page meanwhile keeps the clear.
+    if (roundNo >= T.ROUNDS_PER_LEVEL && !isCleared(levelIndex)) {
+      cleared().push(level().id);
+      persist();
+    }
     const id = roundId;
     later(() => {
       if (id !== roundId) return;
@@ -287,18 +292,14 @@
   }
 
   function levelDone() {
-    if (!isCleared(levelIndex)) {
-      cleared().push(level().id);
-      persist();
-    }
     renderLevels();
     renderModes();
     const done = t("levelDone", { n: levelIndex + 1 });
     KIDS.sfx.fanfare();
-    KIDS.toast("⭐ " + done);
-    KIDS.speak(done, 0);
     const last = levelIndex === T.LEVELS.length - 1;
-    if (last) KIDS.toast("🎉 " + t("allDone"));
+    // One toast: a second one in the same tick would replace the first before it paints.
+    KIDS.toast(last ? "🎉 " + done + " " + t("allDone") : "⭐ " + done);
+    KIDS.speak(done, 0);
     later(() => startLevel(last ? levelIndex : levelIndex + 1), NEXT_LEVEL_MS);
   }
 
@@ -313,7 +314,9 @@
     later(() => {
       if (id !== roundId || place >= round.target.length) return;
       hidden = true;
+      // The tray too: a re-render during the peek (language or sound toggle) disabled it.
       renderTarget();
+      renderTray();
     }, PEEK_MS);
   }
 
