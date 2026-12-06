@@ -41,69 +41,112 @@
 
   <main class="stage" id="stage" role="tabpanel">
     <div class="scene-wrap">
-      <!-- Placeholder art. Every happening is a group whose look follows a class on #scene
-           (is-lamp, is-door, is-rain, is-chicken, is-flower, is-cat); is-peek-<id> is set for a
-           moment when a rule holds a happening back. -->
-      <svg class="scene" id="scene" viewBox="0 0 400 280" role="img" data-i18n-label="scene">
-        <rect class="sky" width="400" height="280"/>
-        <g class="ev-rain">
-          <g class="drops">
-            <path d="M262 62 l-6 14 M282 66 l-6 14 M302 62 l-6 14 M322 66 l-6 14 M272 86 l-6 14 M292 90 l-6 14 M312 86 l-6 14"/>
-          </g>
-          <path class="cloud" d="M250 58 a18 18 0 0 1 22 -22 a24 24 0 0 1 44 0 a16 16 0 0 1 18 22 z"/>
-        </g>
-        <rect class="ground" y="190" width="400" height="90"/>
-        <path class="fence" d="M8 176 v26 M30 176 v26 M352 176 v26 M374 176 v26 M392 176 v26 M0 184 h44 M344 184 h56 M0 196 h44 M344 196 h56"/>
+      <!-- Direction A (Warm Storybook Flat):
+           Static cottage & garden backdrop lives in assets/backdrop.webp.
+           #scene SVG holds mechanical states (raincloud, lamp glow, swinging door, dream moon)
+           and drives sibling .scene-actors (reusable transparent WebP sprites) via CSS classes
+           toggled by app.js (is-lamp, is-door, is-rain, is-chicken, is-flower, is-cat, is-peek-*). -->
+      <div class="scene-frame">
+        <img class="scene-bg" src="assets/backdrop.webp" alt="" width="1024" height="576" decoding="async">
 
-        <g class="house">
-          <path class="roof" d="M48 110 L128 52 L208 110 Z"/>
-          <rect class="wall" x="62" y="108" width="132" height="94"/>
-        </g>
-        <g class="ev-lamp">
-          <g class="rays"><path d="M88 116 l-8 -8 M120 116 l8 -8 M80 134 h-10 M128 134 h10"/></g>
-          <rect class="window" x="84" y="120" width="40" height="34" rx="3"/>
-          <path class="window-bars" d="M104 120 v34 M84 137 h40"/>
-          <g class="chicken peek" transform="translate(104 140)">
-            <circle r="9" class="chicken-body"/><path class="beak" d="M8 -1 l6 2 l-6 2z"/><circle cx="3" cy="-3" r="1.6" class="eye"/><path class="comb" d="M-3 -9 q2 -6 4 0 q2 -6 4 0"/>
-          </g>
-        </g>
-        <g class="ev-door">
-          <rect class="doorway" x="142" y="134" width="34" height="68"/>
-          <rect class="door" x="142" y="134" width="34" height="68"/>
-          <circle class="knob" cx="170" cy="170" r="2.6"/>
-        </g>
-        <g class="ev-chicken">
-          <g class="chicken out" transform="translate(222 206)">
-            <ellipse class="chicken-body" rx="16" ry="13"/><circle class="chicken-body" cx="12" cy="-12" r="8"/>
-            <path class="beak" d="M19 -13 l7 2 l-7 2z"/><circle cx="14" cy="-14" r="1.6" class="eye"/>
-            <path class="comb" d="M8 -20 q2 -6 4 0 q2 -6 4 0"/><path class="legs" d="M-4 12 v8 M4 12 v8"/>
-          </g>
-        </g>
-        <g class="ev-flower" transform="translate(296 214)">
-          <path class="stem" d="M0 30 v-30 M0 16 q-10 -2 -12 -10 M0 22 q10 -2 12 -10"/>
-          <ellipse class="bud" cx="0" cy="-4" rx="6" ry="9"/>
-          <g class="bloom">
-            <circle cx="0" cy="-14" r="8"/><circle cx="12" cy="-4" r="8"/><circle cx="-12" cy="-4" r="8"/><circle cx="7" cy="9" r="8"/><circle cx="-7" cy="9" r="8"/>
-            <circle class="heart" cx="0" cy="0" r="6"/>
-          </g>
-        </g>
-        <g class="ev-cat" transform="translate(352 236)">
-          <ellipse class="cat-body" cx="0" cy="8" rx="24" ry="12"/>
-          <circle class="cat-body" cx="-20" cy="-2" r="12"/>
-          <path class="cat-body" d="M-30 -8 l2 -12 l8 8 z M-18 -12 l6 -10 l4 12 z"/>
-          <path class="eyes-shut" d="M-27 -2 q3 3 6 0 M-17 -2 q3 3 6 0"/>
-          <g class="eyes-open"><circle cx="-24" cy="-3" r="2.4"/><circle cx="-14" cy="-3" r="2.4"/></g>
-          <path class="zzz" d="M-4 -26 h8 l-8 8 h8 M8 -40 h6 l-6 6 h6"/>
-        </g>
-      </svg>
+        <svg class="scene" id="scene" viewBox="0 0 640 360" role="img" data-i18n-label="scene">
+          <!-- Overcast tint when raining -->
+          <rect class="rain-tint" width="640" height="360"/>
 
+          <!-- Porch lamp & side window glow (aligned to backdrop.webp) -->
+          <g class="ev-lamp">
+            <rect class="window-glow" x="470" y="166" width="66" height="56" rx="4"/>
+            <circle class="lantern-halo" cx="401" cy="124" r="34"/>
+            <path class="lantern-bulb" d="M388 113 H414 L411 135 H391 Z"/>
+            <g class="rays">
+              <path d="M401 86 V94 M368 104 L375 109 M434 104 L427 109 M362 126 H371 M431 126 H440 M372 146 L379 140 M430 146 L423 140"/>
+            </g>
+          </g>
+
+          <!-- Swinging arched wooden door (aligned to doorway at 363..441, 157..255) -->
+          <g class="ev-door">
+            <g class="door">
+              <path class="door-panel" d="M363 255 V190 C363 166 381 157 402 157 C423 157 441 166 441 190 V255 Z"/>
+              <path class="door-planks" d="M383 161 V255 M402 158 V255 M421 161 V255"/>
+              <circle class="knob" cx="429" cy="211" r="4.8"/>
+            </g>
+          </g>
+
+          <!-- Interactive raincloud & falling teardrops above the flowerbed -->
+          <g class="ev-rain">
+            <g class="drops">
+              <path d="M138 118 c-4.5 8 -4.5 13 0 13 c4.5 0 4.5 -5 0 -13 Z"/>
+              <path d="M168 126 c-4.5 8 -4.5 13 0 13 c4.5 0 4.5 -5 0 -13 Z"/>
+              <path d="M198 118 c-4.5 8 -4.5 13 0 13 c4.5 0 4.5 -5 0 -13 Z"/>
+              <path d="M228 126 c-4.5 8 -4.5 13 0 13 c4.5 0 4.5 -5 0 -13 Z"/>
+              <path d="M256 118 c-4.5 8 -4.5 13 0 13 c4.5 0 4.5 -5 0 -13 Z"/>
+              <path d="M153 152 c-4.5 8 -4.5 13 0 13 c4.5 0 4.5 -5 0 -13 Z"/>
+              <path d="M183 160 c-4.5 8 -4.5 13 0 13 c4.5 0 4.5 -5 0 -13 Z"/>
+              <path d="M213 152 c-4.5 8 -4.5 13 0 13 c4.5 0 4.5 -5 0 -13 Z"/>
+              <path d="M243 160 c-4.5 8 -4.5 13 0 13 c4.5 0 4.5 -5 0 -13 Z"/>
+            </g>
+            <g class="cloud-group">
+              <path class="cloud" d="M134 106 C121 106 114 97 116 86 C118 76 127 70 137 71 C142 56 158 48 175 53 C186 43 209 45 218 60 C227 59 237 65 240 74 C250 76 256 85 253 95 C251 103 243 106 233 106 Z"/>
+              <path class="cloud-shade" d="M136 101 H233 C240 101 246 99 248 94 C244 97 238 98 231 98 H138 C129 98 123 96 121 92 C122 98 128 101 136 101 Z"/>
+            </g>
+          </g>
+
+          <!-- Text-free sleep cue (crescent moon + dream bubbles) above the sleeping cat -->
+          <g class="ev-cat-cue">
+            <g class="zzz" transform="translate(274 260)">
+              <circle class="dream-dot" cx="0" cy="0" r="3"/>
+              <circle class="dream-dot" cx="8" cy="-10" r="4.5"/>
+              <path class="dream-moon" d="M22 -28 A10 10 0 1 0 31 -13 A7.8 7.8 0 1 1 22 -28 Z"/>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Reusable transparent WebP character & plant sprites driven by #scene classes -->
+        <div class="scene-actors" aria-hidden="true">
+          <div class="window-mask">
+            <img class="actor actor-chicken-peek" src="assets/chicken-peek.webp" alt="" width="215" height="244" decoding="async">
+          </div>
+          <img class="actor actor-flowers-bud" src="assets/flowers-bud.webp" alt="" width="380" height="277" decoding="async">
+          <img class="actor actor-flowers-bloom" src="assets/flowers-bloom.webp" alt="" width="363" height="292" decoding="async">
+          <img class="actor actor-chicken-out" src="assets/chicken-out.webp" alt="" width="269" height="344" decoding="async">
+          <img class="actor actor-cat-sleep" src="assets/cat-sleep.webp" alt="" width="341" height="206" decoding="async">
+          <img class="actor actor-cat-awake" src="assets/cat-awake.webp" alt="" width="261" height="303" decoding="async">
+        </div>
+      </div>
+
+      <!-- Goal bubble: reuses the exact character sprites + matching storybook SVGs -->
       <div class="goal" id="goal" hidden>
-        <span class="goal-icon" data-event="lamp" hidden>💡</span>
-        <span class="goal-icon" data-event="door" hidden>🚪</span>
-        <span class="goal-icon" data-event="rain" hidden>🌧️</span>
-        <span class="goal-icon" data-event="chicken" hidden>🐔</span>
-        <span class="goal-icon" data-event="flower" hidden>🌸</span>
-        <span class="goal-icon" data-event="cat" hidden>🐱</span>
+        <span class="goal-icon" data-event="lamp" hidden>
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="34" r="20" fill="#ffe77a" fill-opacity="0.45"/>
+            <path d="M32 8 V14 M13 18 L18 22 M51 18 L46 22 M10 34 H16 M48 34 H54" stroke="#f5b800" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M22 24 C22 17 42 17 42 24 Z" fill="#22324b"/>
+            <path d="M24 24 H40 L37.5 44 H26.5 Z" fill="#ffe159" stroke="#22324b" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="24" y="44" width="16" height="5" rx="2.5" fill="#22324b"/>
+          </svg>
+        </span>
+        <span class="goal-icon" data-event="door" hidden>
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M16 54 V26 C16 15 23 9 32 9 C41 9 48 15 48 26 V54 Z" fill="#4a3528" stroke="#22324b" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M16 54 V26 C16 15 23 9 32 9 L36 12 V51 L16 54 Z" fill="#c98245" stroke="#22324b" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="31" cy="34" r="3" fill="#f6c318" stroke="#22324b" stroke-width="2"/>
+          </svg>
+        </span>
+        <span class="goal-icon" data-event="rain" hidden>
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M16 36 C10 36 7 31 8 26 C9 21 13 18 18 19 C21 11 29 8 36 11 C42 8 51 11 53 19 C58 20 60 25 58 31 C56 34 52 36 47 36 Z" fill="#6ea8dc" stroke="#22324b" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M20 42 c-3 5.5 -3 9 0 9 c3 0 3 -3.5 0 -9 Z M32 45 c-3 5.5 -3 9 0 9 c3 0 3 -3.5 0 -9 Z M44 42 c-3 5.5 -3 9 0 9 c3 0 3 -3.5 0 -9 Z" fill="#4e9ce2" stroke="#22324b" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="goal-icon" data-event="chicken" hidden>
+          <img src="assets/chicken-out.webp" alt="" width="269" height="344">
+        </span>
+        <span class="goal-icon" data-event="flower" hidden>
+          <img src="assets/flowers-bloom.webp" alt="" width="363" height="292">
+        </span>
+        <span class="goal-icon" data-event="cat" hidden>
+          <img src="assets/cat-awake.webp" alt="" width="261" height="303">
+        </span>
       </div>
     </div>
 
@@ -118,18 +161,39 @@
     </div>
   </main>
 
+  <!-- Full-shape tactile Direction A buttons (no outer white card box) -->
   <div class="panel" id="panel" role="group" data-i18n-label="buttons">
     <button type="button" class="magic" data-shape="triangle">
-      <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6 L55 51 H5 Z"/></svg>
+      <svg viewBox="0 0 72 72" aria-hidden="true">
+        <path class="btn-rim" d="M36 6 C39.5 6 42.6 7.9 44.4 11.3 L63.8 49.5 C66.6 55.1 62.6 61.5 56.3 61.5 H15.7 C9.4 61.5 5.4 55.1 8.2 49.5 L27.6 11.3 C29.4 7.9 32.5 6 36 6 Z"/>
+        <path class="btn-body" d="M36 9.5 C38.8 9.5 41.3 11 42.8 13.8 L60.4 48.6 C62.7 53.1 59.4 58.2 54.4 58.2 H17.6 C12.6 58.2 9.3 53.1 11.6 48.6 L29.2 13.8 C30.7 11 33.2 9.5 36 9.5 Z"/>
+        <path class="btn-hi" d="M30 21 L21 38"/>
+        <path class="btn-glyph" d="M36 26 L46.5 47 H25.5 Z"/>
+      </svg>
     </button>
     <button type="button" class="magic" data-shape="circle">
-      <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24"/></svg>
+      <svg viewBox="0 0 72 72" aria-hidden="true">
+        <circle class="btn-rim" cx="36" cy="36" r="30.5"/>
+        <circle class="btn-body" cx="36" cy="36" r="27"/>
+        <path class="btn-hi" d="M21 25 A19 19 0 0 1 34 16"/>
+        <circle class="btn-glyph" cx="36" cy="36" r="11"/>
+      </svg>
     </button>
     <button type="button" class="magic" data-shape="square">
-      <svg viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="8" width="44" height="44" rx="6"/></svg>
+      <svg viewBox="0 0 72 72" aria-hidden="true">
+        <rect class="btn-rim" x="6" y="6" width="60" height="60" rx="17"/>
+        <rect class="btn-body" x="9.5" y="9.5" width="53" height="53" rx="14"/>
+        <path class="btn-hi" d="M18 19 H32"/>
+        <rect class="btn-glyph" x="24" y="24" width="24" height="24" rx="5.5"/>
+      </svg>
     </button>
     <button type="button" class="magic" data-shape="star">
-      <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4 L37.6 21.2 L56 23 L42.2 35.4 L46.2 53.6 L30 44.2 L13.8 53.6 L17.8 35.4 L4 23 L22.4 21.2 Z"/></svg>
+      <svg viewBox="0 0 72 72" aria-hidden="true">
+        <path class="btn-rim" d="M36 4 L45.2 22.8 L66 25.6 L50.8 40.2 L54.6 61 L36 51 L17.4 61 L21.2 40.2 L6 25.6 L26.8 22.8 Z"/>
+        <path class="btn-body" d="M36 8.5 L44 24.8 L62 27.3 L48.8 40 L52.1 58 L36 49.4 L19.9 58 L23.2 40 L10 27.3 L28 24.8 Z"/>
+        <path class="btn-hi" d="M32 22 L28.5 29"/>
+        <circle class="btn-glyph" cx="36" cy="37" r="7.5"/>
+      </svg>
     </button>
   </div>
 </div>
