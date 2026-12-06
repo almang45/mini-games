@@ -139,13 +139,13 @@
   transition: opacity 0.28s ease, transform 0.32s ease;
 }
 
-/* Arched wooden door aligned cleanly inside the backdrop's doorway frame */
+/* Arched wooden door aligned tightly over the backdrop's outer doorway arch */
 .actor-door-closed,
 .actor-door-open {
-  left: 56.75%;
-  top: 44.2%;
-  width: 11.5%;
-  height: 26.9%;
+  left: 55.8%;
+  top: 43.9%;
+  width: 12.4%;
+  height: 26.8%;
   object-fit: fill;
   transition: opacity 0.25s ease;
 }
@@ -237,7 +237,7 @@
 
 /* ---- Active scene states (toggled by app.js on #scene) ------------------------- */
 
-.scene.is-lamp .window-glow { opacity: 0.72; }
+.scene.is-lamp .window-glow { opacity: 0.45; }
 .scene.is-lamp ~ .scene-actors .actor-lamp-on {
   opacity: 1;
   transform: scale(1);
