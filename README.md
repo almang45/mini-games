@@ -52,6 +52,7 @@ to, both here and in `index.html`.
 | **[Kartu Memori](memory-cards/)** | Memory game — find the pairs among colors, animals or numerals and dots, on boards from 4 to 16 cards, with every card named aloud. |
 | **[Jejak Huruf dan Angka](tracing/)** | Tracing game — follow A to Z, a to z and 0 to 9 stroke by stroke in the order they are taught, with a word for every letter and a count for every number. |
 | **[Lanjutkan Pola](patterns/)** | Pattern game — thread the bead that comes next onto a string, twelve levels from AB to ABAC in colors and shapes, read aloud in Indonesian or English. |
+| **[Resep Kue](recipe/)** | Step-order toy — cook five simple recipes by tapping the steps in order, from a dotted picture recipe or on your own, where more than one order can be right. |
 
 Five games play the rules of well-known commercial games under generic
 names, and reuse none of their names, card text or artwork:
