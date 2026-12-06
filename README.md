@@ -134,6 +134,19 @@ first time the game is opened like any other file.
 only run over http(s), so opening files straight from disk works as before,
 just without the offline cache.
 
+## Phone back button
+
+On phones and tablets (`(hover: none) and (pointer: coarse)`), every page also
+loads `shared/back-guard.js`, so the back button and back swipe stay on the
+page: leaving takes the page's own links, such as "← Semua Game". A browser
+can't truly disable back, so after the first tap the page keeps one extra
+history entry on top and pushes it again whenever back pops it; the pop never
+reaches the page's own `popstate` or `hashchange` listeners. The script loads
+in `<head>` without `defer` so its listeners run first. Before the first tap,
+back still works, because Chrome skips history entries pushed without a user
+gesture. A desktop browser's back button is not affected. New pages add the
+same `<script>` tag next to `register-sw.js`.
+
 ## Online play
 
 Connect Four (two devices) and Ludo (up to four, with the host's AI in any
