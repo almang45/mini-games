@@ -91,8 +91,9 @@
 }
 
 .scene .window-glow {
-  fill: #ffe67d;
+  fill: #ffdf66;
   opacity: 0;
+  mix-blend-mode: screen;
   transition: opacity 0.3s ease;
 }
 
@@ -142,10 +143,10 @@
 /* Arched wooden door aligned tightly over the backdrop's outer doorway arch */
 .actor-door-closed,
 .actor-door-open {
-  left: 55.8%;
-  top: 43.9%;
-  width: 12.4%;
-  height: 26.8%;
+  left: 55.6%;
+  top: 43.4%;
+  width: 12.8%;
+  height: 27.3%;
   object-fit: fill;
   transition: opacity 0.25s ease;
 }
