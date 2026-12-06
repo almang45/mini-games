@@ -1,7 +1,7 @@
 /* Tombol Ajaib (Direction A — Warm Storybook Flat):
-   The garden & cottage scene is the hero (assets/backdrop.webp + interactive #scene SVG +
-   reusable transparent WebP character/plant sprites in .scene-actors). Top bar, mode tabs,
-   actions and toast come from shared/kids/kids.css. Every scene state is a class on #scene. */
+   The garden & cottage scene is the hero (assets/backdrop.webp + ambient #scene SVG +
+   reusable transparent WebP sprites in .scene-actors). Top bar, mode tabs, actions and
+   toast come from shared/kids/kids.css. Every scene state is a class on #scene. */
 
 :root {
   --btn: clamp(78px, min(21vw, 13vh), 108px);
@@ -73,7 +73,7 @@
   height: 100%;
 }
 
-/* ---- Interactive SVG mechanical layers (lamp, door, rain, dream cue) ----------- */
+/* ---- Ambient SVG layers (overcast tint, window glow, text-free sleep cue) ------ */
 
 .scene .rain-tint {
   fill: #3a5c82;
@@ -82,81 +82,12 @@
   pointer-events: none;
 }
 
-/* Lamp & window glow */
 .scene .window-glow {
   fill: #ffe67d;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-.scene .lantern-halo {
-  fill: #ffe77a;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-.scene .lantern-bulb {
-  fill: #ffe159;
-  stroke: var(--ink);
-  stroke-width: 2.6;
-  stroke-linejoin: round;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.scene .rays {
-  stroke: #f5b800;
-  stroke-width: 4;
-  stroke-linecap: round;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
 
-/* Swinging arched wooden door */
-.scene .door {
-  transform-box: fill-box;
-  transform-origin: left center;
-  transition: transform 0.42s cubic-bezier(0.3, 0.9, 0.4, 1);
-}
-.scene .door-panel {
-  fill: #c98245;
-  stroke: var(--ink);
-  stroke-width: 3.2;
-  stroke-linejoin: round;
-}
-.scene .door-planks {
-  stroke: #9e6234;
-  stroke-width: 2;
-}
-.scene .knob {
-  fill: #f6c318;
-  stroke: var(--ink);
-  stroke-width: 2.4;
-  transition: opacity 0.2s ease;
-}
-
-/* Raincloud & drops */
-.scene .cloud-group {
-  opacity: 0;
-  transform: translateY(-10px);
-  transition: opacity 0.35s ease, transform 0.4s ease;
-}
-.scene .cloud {
-  fill: #6ea8dc;
-  stroke: var(--ink);
-  stroke-width: 3.4;
-  stroke-linejoin: round;
-}
-.scene .cloud-shade {
-  fill: #4f89c2;
-}
-.scene .drops {
-  fill: #4e9ce2;
-  stroke: var(--ink);
-  stroke-width: 2.2;
-  stroke-linejoin: round;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-/* Dream moon cue above sleeping cat */
 .scene .ev-cat-cue {
   transition: opacity 0.3s ease;
 }
@@ -172,7 +103,7 @@
   stroke-linejoin: round;
 }
 
-/* ---- Reusable WebP character & plant actors (driven by #scene sibling) --------- */
+/* ---- Reusable WebP actors (driven by #scene sibling classes) ------------------- */
 
 .scene-actors {
   position: absolute;
@@ -187,6 +118,46 @@
   display: block;
   height: auto;
   pointer-events: none;
+}
+
+/* Lit porch lantern aligned over the backdrop's hanging lantern */
+.actor-lamp-on {
+  left: 57.3%;
+  top: 23%;
+  width: 10.6%;
+  opacity: 0;
+  transform: scale(0.92);
+  transform-origin: center center;
+  transition: opacity 0.28s ease, transform 0.32s ease;
+}
+
+/* Arched wooden door aligned cleanly over the backdrop's doorway */
+.actor-door-closed,
+.actor-door-open {
+  left: 56.1%;
+  top: 43%;
+  width: 12.8%;
+  transition: opacity 0.25s ease;
+}
+.actor-door-open {
+  opacity: 0;
+}
+
+/* Clear cloud -> raincloud floating above the flowerbed */
+.actor-cloud-clear {
+  left: 19%;
+  top: 11%;
+  width: 21%;
+  opacity: 0.92;
+  transition: opacity 0.32s ease, transform 0.35s ease;
+}
+.actor-cloud-rain {
+  left: 19.5%;
+  top: 9.5%;
+  width: 20.5%;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.92);
+  transition: opacity 0.32s ease, transform 0.38s ease;
 }
 
 /* Peeking chicken clipped cleanly inside the cottage side window */
@@ -257,16 +228,24 @@
 /* ---- Active scene states (toggled by app.js on #scene) ------------------------- */
 
 .scene.is-lamp .window-glow { opacity: 0.72; }
-.scene.is-lamp .lantern-halo { opacity: 0.58; }
-.scene.is-lamp .lantern-bulb { opacity: 1; }
-.scene.is-lamp .rays { opacity: 1; }
+.scene.is-lamp ~ .scene-actors .actor-lamp-on {
+  opacity: 1;
+  transform: scale(1);
+}
 
-.scene.is-door .door { transform: scaleX(0.18); }
-.scene.is-door .knob { opacity: 0; }
+.scene.is-door ~ .scene-actors .actor-door-closed { opacity: 0; }
+.scene.is-door ~ .scene-actors .actor-door-open { opacity: 1; }
 
-.scene.is-rain .rain-tint { opacity: 0.2; }
-.scene.is-rain .cloud-group { opacity: 1; transform: translateY(0); }
-.scene.is-rain .drops { opacity: 1; animation: fall 0.65s linear infinite; }
+.scene.is-rain .rain-tint { opacity: 0.18; }
+.scene.is-rain ~ .scene-actors .actor-cloud-clear {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.scene.is-rain ~ .scene-actors .actor-cloud-rain {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  animation: cloud-bob 1.8s ease-in-out infinite;
+}
 
 .scene.is-chicken ~ .scene-actors .actor-chicken-out {
   opacity: 1;
@@ -303,9 +282,8 @@
   transform-origin: center;
 }
 
-@keyframes fall {
-  from { transform: translateY(-6px); }
-  to { transform: translateY(14px); }
+@keyframes cloud-bob {
+  50% { transform: translateY(4px) scale(1); }
 }
 @keyframes peek-window {
   0%, 100% { transform: translateY(100%); }

@@ -48,9 +48,16 @@ can be shared across the scene, the goal bubble, and future coding toys in epic 
   outer outlines, 3×2 grid with no cards, shadows, or text: standing cream-white chicken,
   peeking chicken bust, curled sleeping orange tabby cat, sitting awake smiling orange tabby
   cat, cluster of 3 closed green flower buds, cluster of 3 blooming garden flowers."*
-- Mechanical state overlays in `#scene` (lantern glow & rays, swinging arched door, raincloud &
-  animated raindrops, text-free dream moon), matching goal icons (lamp, door, rain), the 4
-  full-shape `.magic` buttons, and `favicon.svg` — hand-written SVGs styled via `css/style.css`.
+- `assets/door-closed.webp`, `assets/door-open.webp`, `assets/cloud-clear.webp`,
+  `assets/cloud-rain.webp`, `assets/lamp-on.webp` (reusable transparent prop sprites for door,
+  weather cloud, and lit porch lantern) — AI-generated (Antigravity generate_image), 2026-12-06,
+  extracted from the approved Direction A concept sheet. Prompt: *"Warm Storybook Flat design
+  asset sheet on flat #e6eef1 background with crisp white rounded cards, zero text labels:
+  OFF/ON object pairs for porch lamp, arched wooden cottage door, fluffy white cloud vs blue
+  raincloud with falling raindrops."*
+- Ambient state overlays in `#scene` (overcast wash, side-window warm glow, text-free dream
+  moon), the 4 full-shape `.magic` buttons, and `favicon.svg` — hand-written SVGs styled via
+  `css/style.css`.
 
 ## Project layout
 
