@@ -54,7 +54,6 @@
       long: "Tariannya kepanjangan.",
       levelDone: "Tingkat {n} selesai!",
       allDone: "Semua tingkat selesai!",
-      great: "Hebat!",
       jump: "lompat", clap: "tepuk tangan", spin: "putar", arms: "angkat tangan",
     },
     en: {
@@ -88,7 +87,6 @@
       long: "The dance is too long.",
       levelDone: "Level {n} done!",
       allDone: "Every level done!",
-      great: "Well done!",
       jump: "jump", clap: "clap", spin: "spin", arms: "arms up",
     },
   };
@@ -117,6 +115,7 @@
   let marks = { diffAt: [], tooShort: false, tooLong: false };
   let busy = false;
   let runId = 0;
+  let previewId = 0;
   const timers = new Set();
 
   const levels = () => D.levelsFor(mode);
@@ -159,9 +158,10 @@
     busy = true;
     renderControls();
     const beats = Math.max(teacherDance.length, kidDance.length);
-    const slotEls = Array.from($("slots").children);
     const beat = (n) => {
       if (id !== runId) return;
+      // Read the slots each beat: a language or sound toggle re-renders them mid-dance.
+      const slotEls = Array.from($("slots").children);
       slotEls.forEach((el) => el.classList.remove("is-active"));
       if (n >= beats) {
         pose($("teacher"), null);
@@ -195,6 +195,7 @@
   function demo() {
     if (mode === "free") return;
     clearMarks();
+    renderProgram();
     dance(target, [], () => {});
   }
 
@@ -214,7 +215,8 @@
     clearMarks();
     render();
     KIDS.speak(prompt(), 250);
-    if (mode !== "free") later(demo, 1400);
+    // Skip the opening demo if the kid already pressed ▶: it would cut their dance off unjudged.
+    if (mode !== "free") later(() => { if (!busy) demo(); }, 1400);
   }
 
   function setMode(next) {
@@ -230,7 +232,9 @@
     if (busy) return;
     NOTES[m]();
     pose($("kid"), m);
-    later(() => pose($("kid"), null), POSE_MS);
+    // Only the latest preview may clear the pose, and never once a dance has started.
+    const preview = ++previewId;
+    later(() => { if (preview === previewId && !busy) pose($("kid"), null); }, POSE_MS);
     if (moves.length >= slotCount()) {
       KIDS.flashClass($("program"), "is-wrong");
       return;
@@ -285,7 +289,9 @@
     KIDS.flashClass($("kid"), "is-confused");
     KIDS.sfx.boop();
     let said = t("diff");
-    if (!res.diffAt.length) said = res.tooLong ? t("long") : mode === "loop" ? t("shortLoop") : t("short");
+    // "Repeat it more" only once every slot is filled; with empty slots the kid needs more moves.
+    const repeatMore = mode === "loop" && moves.length >= slotCount();
+    if (!res.diffAt.length) said = res.tooLong ? t("long") : repeatMore ? t("shortLoop") : t("short");
     KIDS.speak(said, 0);
     renderProgram();
     renderControls();
