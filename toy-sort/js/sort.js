@@ -19,7 +19,6 @@
     fish: { group: "animal", shape: undefined },
     duck: { group: "animal", shape: undefined },
   };
-  const KIND_NAMES = Object.keys(KINDS);
   // Four colors from color-fusion/js/mix.js that are far apart; each also has its own pattern.
   const COLORS = ["red", "yellow", "blue", "green"];
   const SHAPES = ["round", "square", "triangle"];
@@ -28,8 +27,6 @@
   const HINT_AFTER_MISSES = 2;
   // A hidden rule shows itself after this many right answers in a row.
   const REVEAL_AFTER = 3;
-
-  const ATTRS = ["group", "kind", "color", "shape", "size"];
 
   const LEVELS = [
     { id: "group", type: "group", secret: false },
@@ -71,7 +68,7 @@
   }
 
   // Every toy a level can deal, so the tests can check the baskets cover all of them once.
-  function toySpace(level, params) {
+  function toySpace(params) {
     const out = [];
     const kinds = params.kinds;
     for (const kind of kinds) {
@@ -117,7 +114,7 @@
     const random = rng || Math.random;
     for (let tries = 0; tries < 200; tries++) {
       const { baskets, params } = setup(level, random);
-      const space = toySpace(level, params);
+      const space = toySpace(params);
       const byBasket = baskets.map((_, i) => space.filter((toy) => basketFor(baskets, toy) === i));
       if (byBasket.some((list) => !list.length)) continue;
       const toys = byBasket.map((list) => pick(list, random));
@@ -142,11 +139,9 @@
 
   const api = {
     KINDS,
-    KIND_NAMES,
     COLORS,
     SHAPES,
     SIZES,
-    ATTRS,
     TOYS_PER_ROUND,
     HINT_AFTER_MISSES,
     REVEAL_AFTER,

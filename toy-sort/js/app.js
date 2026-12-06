@@ -285,7 +285,9 @@
       renderProgress();
       if (toyIndex >= round.toys.length) {
         spotEl.replaceChildren();
-        KIDS.speak(said, 0);
+        // One utterance: a later speak() would cancel the toy's name and the "found" line.
+        const end = /[.!?]$/.test(said) ? " " : ". ";
+        KIDS.speak(said + end + t("great") + " " + t("levelDone", { n: levelIndex + 1 }), 0);
         later(levelDone, 700);
         return;
       }
@@ -311,11 +313,10 @@
     renderLevels();
     const done = t("levelDone", { n: levelIndex + 1 });
     KIDS.sfx.fanfare();
-    KIDS.burst(KIDS.centerOf(basketsEl), ["#e2232b", "#ffd200", "#1c5cc8", "#1a9e4c"], 24);
-    KIDS.toast("⭐ " + done);
-    KIDS.speak(t("great") + " " + done, 0);
+    KIDS.burst(KIDS.centerOf(basketsEl), S.COLORS.map((id) => MIX.toHex(MIX.NAMED_BY_ID[id].rgb)), 24);
     const last = levelIndex === S.LEVELS.length - 1;
-    if (last) KIDS.toast("🎉 " + t("allDone"));
+    // One toast: a second one in the same tick would replace the first before it paints.
+    KIDS.toast(last ? "🎉 " + done + " " + t("allDone") : "⭐ " + done);
     later(() => startLevel(last ? levelIndex : levelIndex + 1), NEXT_LEVEL_MS);
   }
 

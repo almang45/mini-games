@@ -5,7 +5,6 @@
 :root {
   --toy: clamp(140px, min(52vw, 30vh), 240px);
   --basket: clamp(96px, min(28vw, 15vh), 150px);
-  --outline: #22324b;
 }
 
 .app { height: 100vh; height: 100dvh; }
@@ -48,14 +47,14 @@
 .toy.is-new { animation: pop 0.45s ease; }
 .toy.is-bounced { animation: wobble 0.4s ease; }
 
-.paint { stroke: var(--outline); stroke-width: 3; stroke-linejoin: round; fill: #cccccc; }
-.line { fill: none; stroke: var(--outline); stroke-width: 3; stroke-linecap: round; }
-.eye { fill: var(--outline); }
-.skin { fill: #f4d3b4; stroke: var(--outline); stroke-width: 3; }
-.glass { fill: #cfe8f6; stroke: var(--outline); stroke-width: 2; }
-.wheel { fill: var(--outline); }
-.sail { fill: #ffffff; stroke: var(--outline); stroke-width: 3; stroke-linejoin: round; }
-.beak { fill: #f29f05; stroke: var(--outline); stroke-width: 2; }
+.paint { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; fill: #cccccc; }
+.line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.eye { fill: var(--ink); }
+.skin { fill: #f4d3b4; stroke: var(--ink); stroke-width: 3; }
+.glass { fill: #cfe8f6; stroke: var(--ink); stroke-width: 2; }
+.wheel { fill: var(--ink); }
+.sail { fill: #ffffff; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.beak { fill: #f29f05; stroke: var(--ink); stroke-width: 2; }
 
 [data-color="red"] .paint { fill: url(#pat-red); }
 [data-color="yellow"] .paint { fill: url(#pat-yellow); }
@@ -129,12 +128,12 @@
 .badge-part svg { width: 100%; height: 100%; }
 .badge-part.toy svg { width: 100%; height: 100%; }
 .badge-and { font-weight: 800; font-size: 1.2rem; }
-.badge .outline { fill: none; stroke: var(--outline); stroke-width: 3.5; stroke-linejoin: round; }
+.badge .outline { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
 .badge .size-big,
 .badge .size-small { display: none; }
 .badge [data-size="big"] .size-big,
-.badge [data-size="small"] .size-small { display: inline; fill: var(--outline); }
-.badge .dot { fill: var(--outline); }
+.badge [data-size="small"] .size-small { display: inline; fill: var(--ink); }
+.badge .dot { fill: var(--ink); }
 /* Two conditions: the badge gets a little smaller so both fit. */
 .badge.is-and .badge-part { width: calc(var(--basket) * 0.32); height: calc(var(--basket) * 0.32); }
 
@@ -148,7 +147,7 @@
   width: calc(var(--basket) * 0.42);
   height: calc(var(--basket) * 0.42);
   border-radius: 50%;
-  border: 3px dashed var(--outline);
+  border: 3px dashed var(--ink);
   font-size: 1.6rem;
   font-weight: 800;
 }

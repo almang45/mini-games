@@ -104,4 +104,15 @@ function seeded(seed) {
   ok("a missing basket is an error", threw);
 })();
 
+(function patternFillsMatchMix() {
+  // The colored-pattern fills in index.html must be the same colors MIX names, or the toy a kid
+  // hears called "green" is drawn in a different green from Color Fusion's.
+  const html = require("fs").readFileSync(require("path").join(__dirname, "..", "..", "index.html"), "utf8");
+  for (const id of S.COLORS) {
+    const m = html.match(new RegExp('<pattern id="pat-' + id + '"[^>]*>\\s*<rect[^>]*fill="(#[0-9a-f]{6})"'));
+    ok("pattern for " + id + " exists", m !== null);
+    ok("pattern for " + id + " uses MIX's color", m[1] === MIX.toHex(MIX.NAMED_BY_ID[id].rgb), m && m[1]);
+  }
+})();
+
 console.log("sort.test.js: " + passed + " assertions passed");
