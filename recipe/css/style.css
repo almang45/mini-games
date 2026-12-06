@@ -5,7 +5,6 @@
 :root {
   --card: clamp(72px, min(21vw, 12vh), 108px);
   --slot: clamp(52px, min(15vw, 8vh), 76px);
-  --outline: #22324b;
 }
 
 .app { height: 100vh; height: 100dvh; }
@@ -62,7 +61,7 @@
   font-weight: 800;
   font-size: 0.8rem;
 }
-.slot.is-next { outline: 3px dashed var(--outline); outline-offset: 2px; border-radius: 12px; }
+.slot.is-next { outline: 3px dashed var(--ink); outline-offset: 2px; border-radius: 12px; }
 
 /* ---- dish ------------------------------------------------------------------------------- */
 
@@ -106,33 +105,33 @@
 .layer.is-oops { opacity: 1; animation: oops 0.9s ease forwards; }
 @keyframes oops { 70% { opacity: 1; } 100% { opacity: 0; } }
 
-.plate { fill: #ffffff; stroke: var(--outline); stroke-width: 3; }
-.board-wood { fill: #c98d4f; stroke: var(--outline); stroke-width: 3; }
-.bread { fill: #d9984a; stroke: var(--outline); stroke-width: 3; }
+.plate { fill: #ffffff; stroke: var(--ink); stroke-width: 3; }
+.board-wood { fill: #c98d4f; stroke: var(--ink); stroke-width: 3; }
+.bread { fill: #d9984a; stroke: var(--ink); stroke-width: 3; }
 .crumb { fill: #f6dca6; }
-.jam { fill: #c8202f; stroke: var(--outline); stroke-width: 2; }
-.glass { fill: rgba(207, 232, 246, 0.35); stroke: var(--outline); stroke-width: 3; stroke-linejoin: round; }
+.jam { fill: #c8202f; stroke: var(--ink); stroke-width: 2; }
+.glass { fill: rgba(207, 232, 246, 0.35); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 .tea { fill: #9a5a1e; }
-.ice { fill: #e8f6ff; stroke: var(--outline); stroke-width: 2; }
-.orange { fill: #f28c13; stroke: var(--outline); stroke-width: 3; }
+.ice { fill: #e8f6ff; stroke: var(--ink); stroke-width: 2; }
+.orange { fill: #f28c13; stroke: var(--ink); stroke-width: 3; }
 .pulp { fill: #ffc861; }
-.peel { fill: #f2a54a; stroke: var(--outline); stroke-width: 2; }
-.leaf { fill: #2f9e44; stroke: var(--outline); stroke-width: 2; }
+.peel { fill: #f2a54a; stroke: var(--ink); stroke-width: 2; }
+.leaf { fill: #2f9e44; stroke: var(--ink); stroke-width: 2; }
 .juice { fill: #ffb21e; }
-.banana, .banana-peel { fill: #ffe066; stroke: var(--outline); stroke-width: 3; stroke-linejoin: round; }
+.banana, .banana-peel { fill: #ffe066; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 .banana { fill: #fff3c4; }
-.stem, .line { fill: none; stroke: var(--outline); stroke-width: 3; stroke-linecap: round; }
-.batter { fill: #f6e7c1; stroke: var(--outline); stroke-width: 3; }
-.fried { fill: #d98b1f; stroke: var(--outline); stroke-width: 3; }
+.stem, .line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.batter { fill: #f6e7c1; stroke: var(--ink); stroke-width: 3; }
+.fried { fill: #d98b1f; stroke: var(--ink); stroke-width: 3; }
 .steam { fill: none; stroke: #8aa0b5; stroke-width: 3; stroke-linecap: round; }
-.bowl { fill: #8fb8de; stroke: var(--outline); stroke-width: 3; }
-.flour { fill: #ffffff; stroke: var(--outline); stroke-width: 2; }
-.egg-white { fill: #ffffff; stroke: var(--outline); stroke-width: 2; }
+.bowl { fill: #8fb8de; stroke: var(--ink); stroke-width: 3; }
+.flour { fill: #ffffff; stroke: var(--ink); stroke-width: 2; }
+.egg-white { fill: #ffffff; stroke: var(--ink); stroke-width: 2; }
 .yolk { fill: #ffc21a; }
-.cake { fill: #e9b872; stroke: var(--outline); stroke-width: 3; }
-.icing { fill: #fbd3e0; stroke: var(--outline); stroke-width: 3; }
-.candle { fill: #6aa7e0; stroke: var(--outline); stroke-width: 2; }
-.flame { fill: #ffb21e; stroke: var(--outline); stroke-width: 2; }
+.cake { fill: #e9b872; stroke: var(--ink); stroke-width: 3; }
+.icing { fill: #fbd3e0; stroke: var(--ink); stroke-width: 3; }
+.candle { fill: #6aa7e0; stroke: var(--ink); stroke-width: 2; }
+.flame { fill: #ffb21e; stroke: var(--ink); stroke-width: 2; }
 
 /* ---- tray --------------------------------------------------------------------------------- */
 
@@ -176,7 +175,7 @@
   place-items: center;
   border-radius: 50%;
   background: #ffe3c2;
-  border: 2px solid var(--outline);
+  border: 2px solid var(--ink);
   font-size: 1rem;
 }
 

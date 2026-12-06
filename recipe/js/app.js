@@ -177,7 +177,8 @@
   function finish(lastStep, hot) {
     busy = true;
     const r = recipe();
-    if (!save[mode].includes(r.id)) {
+    const wasNew = !save[mode].includes(r.id);
+    if (wasNew) {
       save[mode].push(r.id);
       persist();
     }
@@ -189,7 +190,8 @@
     KIDS.toast((hot ? "✋ " : "⭐ ") + ready);
     KIDS.speak(cap(t(lastStep)) + ". " + (hot ? t("adult") + " " : "") + t("great") + " " + cap(ready), 0);
     const allDone = R.RECIPES.every((x) => save[mode].includes(x.id));
-    if (allDone && r === R.RECIPES[R.RECIPES.length - 1]) later(() => KIDS.toast("🎉 " + t("allDone")), 1400);
+    // Celebrate the recipe that completes the set, in whatever order the kid played them.
+    if (allDone && wasNew) later(() => KIDS.toast("🎉 " + t("allDone")), 1400);
     const id = roundId;
     later(() => {
       if (id !== roundId) return;

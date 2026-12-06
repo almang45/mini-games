@@ -52,6 +52,7 @@ favicon.svg             a bowl of batter and a spoon
 js/recipe.js            pure rules: recipes as DAGs, checking a step, valid orders, trays (no DOM)
 js/app.js               controller: rendering, dish layers, hints, speech, saving
 js/test/recipe.test.js  plain Node test script
+js/test/dish.test.js    checks the dish templates' data-step/until/oops ids against the steps
 ```
 
 Run the tests from inside this folder:
