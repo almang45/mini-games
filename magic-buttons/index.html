@@ -53,9 +53,24 @@
           <!-- Overcast tint when raining -->
           <rect class="rain-tint" width="640" height="360"/>
 
+          <!-- Animated falling raindrops beneath the raincloud (two staggered layers) -->
+          <g class="ev-rain">
+            <g class="drops drops-a">
+              <path d="M144 96 c-4.5 7.5 -4.5 12.5 0 12.5 c4.5 0 4.5 -5 0 -12.5 Z"/>
+              <path d="M178 102 c-4.5 7.5 -4.5 12.5 0 12.5 c4.5 0 4.5 -5 0 -12.5 Z"/>
+              <path d="M212 96 c-4.5 7.5 -4.5 12.5 0 12.5 c4.5 0 4.5 -5 0 -12.5 Z"/>
+              <path d="M242 102 c-4.5 7.5 -4.5 12.5 0 12.5 c4.5 0 4.5 -5 0 -12.5 Z"/>
+            </g>
+            <g class="drops drops-b">
+              <path d="M161 98 c-4.5 7.5 -4.5 12.5 0 12.5 c4.5 0 4.5 -5 0 -12.5 Z"/>
+              <path d="M195 94 c-4.5 7.5 -4.5 12.5 0 12.5 c4.5 0 4.5 -5 0 -12.5 Z"/>
+              <path d="M227 98 c-4.5 7.5 -4.5 12.5 0 12.5 c4.5 0 4.5 -5 0 -12.5 Z"/>
+            </g>
+          </g>
+
           <!-- Warm side-window glow when lamp is on -->
           <g class="ev-lamp">
-            <rect class="window-glow" x="470" y="166" width="66" height="56" rx="4"/>
+            <rect class="window-glow" x="474" y="170" width="56" height="42" rx="3"/>
           </g>
 
           <!-- Text-free sleep cue (crescent moon + dream bubbles) above the sleeping cat -->
@@ -74,12 +89,12 @@
           <img class="actor actor-door-closed" src="assets/door-closed.webp" alt="" width="119" height="149" decoding="async">
           <img class="actor actor-door-open" src="assets/door-open.webp" alt="" width="119" height="149" decoding="async">
           <img class="actor actor-cloud-clear" src="assets/cloud-clear.webp" alt="" width="143" height="78" decoding="async">
-          <img class="actor actor-cloud-rain" src="assets/cloud-rain.webp" alt="" width="132" height="124" decoding="async">
+          <img class="actor actor-cloud-rain" src="assets/cloud-rain.webp" alt="" width="132" height="79" decoding="async">
           <div class="window-mask">
             <img class="actor actor-chicken-peek" src="assets/chicken-peek.webp" alt="" width="215" height="244" decoding="async">
           </div>
-          <img class="actor actor-flowers-bud" src="assets/flowers-bud.webp" alt="" width="380" height="277" decoding="async">
-          <img class="actor actor-flowers-bloom" src="assets/flowers-bloom.webp" alt="" width="363" height="292" decoding="async">
+          <img class="actor actor-flowers-bud" src="assets/flowers-bud.webp" alt="" width="380" height="263" decoding="async">
+          <img class="actor actor-flowers-bloom" src="assets/flowers-bloom.webp" alt="" width="363" height="278" decoding="async">
           <img class="actor actor-chicken-out" src="assets/chicken-out.webp" alt="" width="269" height="344" decoding="async">
           <img class="actor actor-cat-sleep" src="assets/cat-sleep.webp" alt="" width="341" height="206" decoding="async">
           <img class="actor actor-cat-awake" src="assets/cat-awake.webp" alt="" width="261" height="303" decoding="async">
@@ -94,8 +109,11 @@
         <span class="goal-icon" data-event="door" hidden>
           <img src="assets/door-open.webp" alt="" width="119" height="149">
         </span>
-        <span class="goal-icon" data-event="rain" hidden>
-          <img src="assets/cloud-rain.webp" alt="" width="132" height="124">
+        <span class="goal-icon goal-rain" data-event="rain" hidden>
+          <img src="assets/cloud-rain.webp" alt="" width="132" height="79">
+          <svg class="goal-rain-drops" viewBox="0 0 64 24" aria-hidden="true">
+            <path d="M16 2 c-3 5.5 -3 9.5 0 9.5 c3 0 3 -4 0 -9.5 Z M32 6 c-3 5.5 -3 9.5 0 9.5 c3 0 3 -4 0 -9.5 Z M48 2 c-3 5.5 -3 9.5 0 9.5 c3 0 3 -4 0 -9.5 Z" fill="#9bd4f8" stroke="#22324b" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
         </span>
         <span class="goal-icon" data-event="chicken" hidden>
           <img src="assets/chicken-out.webp" alt="" width="269" height="344">

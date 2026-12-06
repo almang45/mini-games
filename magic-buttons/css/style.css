@@ -82,6 +82,14 @@
   pointer-events: none;
 }
 
+.scene .drops {
+  fill: #9bd4f8;
+  stroke: var(--ink);
+  stroke-width: 2.3;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
 .scene .window-glow {
   fill: #ffe67d;
   opacity: 0;
@@ -131,12 +139,14 @@
   transition: opacity 0.28s ease, transform 0.32s ease;
 }
 
-/* Arched wooden door aligned cleanly over the backdrop's doorway */
+/* Arched wooden door aligned cleanly inside the backdrop's doorway frame */
 .actor-door-closed,
 .actor-door-open {
-  left: 56.1%;
-  top: 43%;
-  width: 12.8%;
+  left: 56.75%;
+  top: 44.2%;
+  width: 11.5%;
+  height: 26.9%;
+  object-fit: fill;
   transition: opacity 0.25s ease;
 }
 .actor-door-open {
@@ -146,14 +156,14 @@
 /* Clear cloud -> raincloud floating above the flowerbed */
 .actor-cloud-clear {
   left: 19%;
-  top: 11%;
+  top: 10%;
   width: 21%;
   opacity: 0.92;
   transition: opacity 0.32s ease, transform 0.35s ease;
 }
 .actor-cloud-rain {
   left: 19.5%;
-  top: 9.5%;
+  top: 8.5%;
   width: 20.5%;
   opacity: 0;
   transform: translateY(-8px) scale(0.92);
@@ -178,18 +188,18 @@
   transform: translateY(100%);
 }
 
-/* Flowerbed buds & blooms aligned to the wooden garden bed */
+/* Flowerbed buds & blooms seated naturally inside the wooden garden bed */
 .actor-flowers-bud {
-  left: 16.5%;
-  bottom: 26.5%;
-  width: 31%;
+  left: 19%;
+  bottom: 29.5%;
+  width: 26%;
   transform-origin: center bottom;
   transition: opacity 0.28s ease, transform 0.35s ease;
 }
 .actor-flowers-bloom {
-  left: 16.5%;
-  bottom: 26.5%;
-  width: 31%;
+  left: 19%;
+  bottom: 29.5%;
+  width: 26%;
   opacity: 0;
   transform: scale(0.4);
   transform-origin: center bottom;
@@ -237,6 +247,8 @@
 .scene.is-door ~ .scene-actors .actor-door-open { opacity: 1; }
 
 .scene.is-rain .rain-tint { opacity: 0.18; }
+.scene.is-rain .drops-a { animation: rain-fall 0.85s linear infinite; }
+.scene.is-rain .drops-b { animation: rain-fall 0.85s linear 0.42s infinite; }
 .scene.is-rain ~ .scene-actors .actor-cloud-clear {
   opacity: 0;
   transform: translateY(-6px);
@@ -282,8 +294,14 @@
   transform-origin: center;
 }
 
+@keyframes rain-fall {
+  0% { opacity: 0; transform: translateY(-8px); }
+  15% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(96px); }
+}
 @keyframes cloud-bob {
-  50% { transform: translateY(4px) scale(1); }
+  50% { transform: translateY(3px) scale(1); }
 }
 @keyframes peek-window {
   0%, 100% { transform: translateY(100%); }
@@ -338,6 +356,14 @@
   height: 100%;
   object-fit: contain;
 }
+.goal-rain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.goal-rain img { height: 64%; }
+.goal-rain .goal-rain-drops { height: 32%; }
 .goal.is-new { animation: pop 0.45s ease; }
 .goal.is-done {
   border-color: var(--go);
@@ -495,4 +521,8 @@
   .scene-frame { height: 100%; width: auto; max-width: 100%; }
   .goal::before { display: none; }
   .panel { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene.is-rain .drops-a { opacity: 1; transform: translateY(22px); }
 }
