@@ -168,6 +168,8 @@
 @keyframes press { 50% { transform: translateY(5px); box-shadow: 0 1px 0 rgba(34, 50, 75, 0.22); } }
 /* Hint: the right button pulses and gets a thick ring, so it shows without color too. */
 .magic.is-hinted { animation: nudge 1.1s ease-in-out infinite; box-shadow: 0 6px 0 rgba(34, 50, 75, 0.22), 0 0 0 5px var(--ink); }
+/* Same specificity as .is-pressed, so list both: press last, since it wins on transform. */
+.magic.is-hinted.is-pressed { animation: nudge 1.1s ease-in-out infinite, press 0.18s ease; }
 
 @media (orientation: landscape) and (max-height: 520px) {
   :root { --btn: clamp(56px, 17vh, 80px); }

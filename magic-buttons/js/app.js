@@ -144,6 +144,12 @@
 
   function newRound() {
     clearTimeout(pendingTimer);
+    // A peek still showing from the last round would reveal the new round's state.
+    for (const id of Object.keys(peekTimers)) {
+      clearTimeout(peekTimers[id]);
+      delete peekTimers[id];
+      sceneEl.classList.remove("is-peek-" + id);
+    }
     const stars = mode === "free" ? 0 : save.stars[mode];
     round = MB.makeRound(MB.levelFor(mode, stars));
     state = Object.assign({}, round.state);
