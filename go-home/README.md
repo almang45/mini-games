@@ -18,8 +18,8 @@ left and right relative to a character are too hard before six.
 
 When a run fails (a rock, the edge, or arrows running out before home) the chick shakes its
 head, the slot that caused it blinks with a dashed outline and a ✖ badge, and the chick goes
-back to the start. There is no "wrong" sound. After two failed tries the next right arrow
-bounces (or ↩️ does, when a wrong arrow has to come off first). In the bug levels, tapping a
+back to the start. A soft boop plays, never a harsh "wrong" buzzer. After two failed tries
+the next right arrow bounces (or ↩️ does, when a wrong arrow has to come off first). In the bug levels, tapping a
 right arrow twice makes the wrong one bounce. The arrow keys work too.
 
 Cleared levels are saved in `localStorage` (`go-home.v1`). The language and sound toggles are

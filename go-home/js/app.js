@@ -97,6 +97,8 @@
   let fails = 0;
   let misses = 0; // debug: correct slots tapped as if they were the bug
   let busy = false;
+  // Slot markers set by a run, kept so renderProgram can redraw them.
+  let slotMarks = { "is-error": -1, "is-active": -1 };
   let runToken = 0;
   const timers = new Set();
 
@@ -143,6 +145,7 @@
     fails = 0;
     misses = 0;
     busy = false;
+    slotMarks = { "is-error": -1, "is-active": -1 };
     gridEl.classList.remove("is-done");
     chickEl.classList.remove("is-happy", "is-confused");
     render();
@@ -208,9 +211,12 @@
     if (busy) return;
     if (index !== level().bug) {
       misses++;
-      KIDS.flashClass(el, "is-wrong");
       KIDS.speak(t("looksRight"), 0);
+      // renderProgram replaces the slots, so wobble and focus the new one, not `el`.
       renderProgram();
+      const slot = programEl.children[index];
+      KIDS.flashClass(slot, "is-wrong");
+      slot.focus();
       return;
     }
     selected = index;
@@ -245,6 +251,7 @@
     }
     busy = true;
     renderButtons();
+    renderHint();
     pos = level().start;
     renderChick();
     const result = R.run(program, level());
@@ -290,6 +297,7 @@
   function levelWon() {
     busy = true;
     renderButtons();
+    renderHint();
     gridEl.classList.add("is-done");
     chickEl.classList.add("is-happy");
     KIDS.sfx.fanfare();
@@ -299,11 +307,11 @@
       persist();
     }
     const done = t("levelDone", { n: levelIndex + 1 });
-    KIDS.toast("⭐ " + done);
+    const last = levelIndex === R.LEVELS.length - 1;
+    // One toast: a second one in the same tick would replace the first before it paints.
+    KIDS.toast(last ? "🎉 " + done + " " + t("allDone") : "⭐ " + done);
     KIDS.speak(t("home") + " " + done, 200);
     renderLevels();
-    const last = levelIndex === R.LEVELS.length - 1;
-    if (last) KIDS.toast("🎉 " + t("allDone"));
     later(() => startLevel(last ? levelIndex : levelIndex + 1), NEXT_LEVEL_MS);
   }
 
@@ -381,12 +389,15 @@
       }
       el.classList.toggle("is-selected", i === selected);
       el.classList.toggle("is-hinted", i === hinted);
+      // A re-render mid-run (language or sound toggle) keeps the run's markers.
+      for (const cls of Object.keys(slotMarks)) el.classList.toggle(cls, i === slotMarks[cls]);
       el.setAttribute("aria-label", dir ? t("slotArrow", { n: i + 1, dir: t(dir) }) : t("slotEmpty", { n: i + 1 }));
       return el;
     }));
   }
 
   function markSlot(cls, index) {
+    slotMarks[cls] = index;
     Array.from(programEl.children).forEach((el, i) => el.classList.toggle(cls, i === index));
   }
 
@@ -404,7 +415,7 @@
         else arrow = h.dir;
       }
     }
-    if (lv.mode === "debug" && selected >= 0 && fails >= R.HINT_AFTER_FAILS) arrow = R.fixFor(lv, program, selected);
+    if (lv.mode === "debug" && selected >= 0 && fails >= R.HINT_AFTER_FAILS && !busy) arrow = R.fixFor(lv, program, selected);
     arrowEls.forEach((el) => el.classList.toggle("is-hinted", el.dataset.dir === arrow));
     $("btnUndo").classList.toggle("is-hinted", undoHint);
   }

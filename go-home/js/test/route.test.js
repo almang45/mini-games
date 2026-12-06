@@ -113,7 +113,10 @@ function programs(n) {
   ok("good prefix: hint continues it", R.hint(level, ["up", "up"]).at === 2 && R.hint(level, ["up", "up"]).dir === "right");
   ok("wrong arrow: hint marks it", R.hint(level, ["up", "left"]).at === 1);
   ok("hint after a finished program", R.hint(level, ["up", "up", "right", "right"]).dir === null);
-  ok("swap leaves the original alone", R.swap(["up", "up"], 0, "down").join() === "down,up");
+  const original = ["up", "up"];
+  const swapped = R.swap(original, 0, "down");
+  ok("swap returns the changed program", swapped.join() === "down,up");
+  ok("swap leaves the original alone", original.join() === "up,up" && swapped !== original);
 })();
 
 console.log("route.test.js: " + passed + " assertions passed");
