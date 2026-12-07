@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Resep Kue</title>
+<link rel="icon" href="favicon.svg">
+<link rel="manifest" href="../manifest.webmanifest">
+<script src="../shared/register-sw.js" defer></script>
+<link rel="stylesheet" href="../shared/kids/kids.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="back-link" href="../index.html" data-i18n="back">← Semua Game</a>
+    <h1 data-i18n="title">Resep Kue</h1>
+    <div class="toggles">
+      <div class="lang" role="group" data-i18n-label="language">
+        <button type="button" class="lang-btn" data-lang="id" aria-pressed="true">ID</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" data-i18n-label="sound">
+        <span aria-hidden="true" id="soundIcon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="modes" role="tablist" data-i18n-label="modes">
+    <button type="button" role="tab" class="mode" data-mode="follow" aria-selected="true" aria-controls="board">
+      <span aria-hidden="true">📜</span> <span data-i18n="modeFollow">Ikuti Resep</span>
+    </button>
+    <button type="button" role="tab" class="mode" data-mode="free" aria-selected="false" aria-controls="board">
+      <span aria-hidden="true">🧑‍🍳</span> <span data-i18n="modeFree">Masak Sendiri</span>
+    </button>
+  </nav>
+
+  <nav class="steps" id="recipes" data-i18n-label="recipes"></nav>
+
+  <main class="board" id="board" role="tabpanel">
+    <!-- Follow mode: the recipe card, one slot per step marked with dots (•, ••, •••) instead of
+         numbers. Done slots get a check. Hidden in free mode. -->
+    <ol class="recipe-card" id="recipeCard" role="img"></ol>
+
+    <!-- The dish is cloned from #dish-<recipe>. Layers with data-step show once that step is
+         done; layers with data-until hide once that step is done; data-oops layers flash when
+         that step is tapped too early. -->
+    <div class="stage" id="stage">
+      <div class="goal" id="goal" aria-hidden="true"></div>
+      <div class="dish" id="dish" role="img"></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="action" id="btnListen">
+        <span aria-hidden="true">🔈</span> <span data-i18n="listen">Dengar</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Step cards are drawn by app.js: .step-card[data-step] buttons with an icon, and a hand
+       badge on hot steps that need a grown-up. -->
+  <div class="tray" id="tray" role="group" data-i18n-label="tray"></div>
+</div>
+
+<!-- Dish art, one per recipe, in a 200x150 box. Placeholders for the design pass. -->
+<template id="dish-bread-jam">
+  <svg viewBox="0 0 200 150">
+    <ellipse class="plate" cx="100" cy="112" rx="86" ry="26"/>
+    <g class="layer" data-oops="jam"><path class="jam" d="M70 112 q10 -14 22 -4 q12 -12 22 2 q10 2 4 10 q-16 10 -36 4 q-18 -2 -12 -12 Z"/></g>
+    <g class="layer" data-step="bread"><path class="bread" d="M52 108 V60 Q52 34 100 34 Q148 34 148 60 V108 Z"/><path class="crumb" d="M62 102 V62 Q62 44 100 44 Q138 44 138 62 V102 Z"/></g>
+    <g class="layer" data-step="jam"><path class="jam" d="M70 92 V66 Q70 54 100 54 Q130 54 130 66 V92 Q116 98 100 92 Q84 98 70 92 Z"/></g>
+  </svg>
+</template>
+<template id="dish-iced-tea">
+  <svg viewBox="0 0 200 150">
+    <ellipse class="plate" cx="100" cy="134" rx="60" ry="10"/>
+    <g class="layer" data-oops="tea"><ellipse class="tea" cx="100" cy="134" rx="44" ry="7"/></g>
+    <g class="layer" data-oops="ice"><rect class="ice" x="64" y="118" width="18" height="16" rx="3"/><rect class="ice" x="118" y="120" width="16" height="14" rx="3"/></g>
+    <g class="layer" data-step="tea"><path class="tea" d="M70 58 H130 L124 128 H76 Z"/></g>
+    <g class="layer" data-step="ice"><rect class="ice" x="80" y="40" width="20" height="20" rx="4" transform="rotate(-12 90 50)"/><rect class="ice" x="102" y="46" width="20" height="20" rx="4" transform="rotate(14 112 56)"/><rect class="ice" x="88" y="66" width="18" height="18" rx="4"/></g>
+    <g class="layer" data-step="glass"><path class="glass" d="M64 30 H136 L126 130 H74 Z"/></g>
+  </svg>
+</template>
+<template id="dish-orange-juice">
+  <svg viewBox="0 0 200 150">
+    <rect class="board-wood" x="10" y="108" width="120" height="22" rx="8"/>
+    <g class="layer" data-until="cut"><circle class="orange" cx="70" cy="80" r="30"/><path class="leaf" d="M70 50 q10 -14 22 -8 q-8 12 -22 8 Z"/></g>
+    <g class="layer" data-step="cut" data-until="squeeze"><path class="orange" d="M22 106 A26 26 0 0 1 74 106 Z"/><path class="pulp" d="M30 106 A18 18 0 0 1 66 106 Z"/><path class="orange" d="M78 106 A26 26 0 0 1 130 106 Z"/><path class="pulp" d="M86 106 A18 18 0 0 1 122 106 Z"/></g>
+    <g class="layer" data-step="squeeze"><path class="peel" d="M24 106 Q34 94 48 104 Q58 92 70 106 Z"/><path class="peel" d="M80 106 Q90 94 104 104 Q114 92 126 106 Z"/></g>
+    <g class="layer" data-step="squeeze" data-until="pour"><path class="juice" d="M56 52 H96 V98 H56 Z"/></g>
+    <g class="layer" data-step="squeeze"><path class="glass" d="M52 44 H100 V102 H52 Z M100 56 q16 0 16 16 q0 16 -16 16"/></g>
+    <g class="layer" data-step="pour"><path class="juice" d="M148 74 H186 L182 128 H152 Z"/></g>
+    <path class="glass" d="M144 58 H190 L184 132 H150 Z"/>
+  </svg>
+</template>
+<template id="dish-fried-banana">
+  <svg viewBox="0 0 200 150">
+    <ellipse class="plate" cx="100" cy="116" rx="86" ry="24"/>
+    <g class="layer" data-until="peel"><path class="banana-peel" d="M40 92 Q100 132 160 72 Q164 64 156 66 Q100 110 44 84 Z"/><path class="stem" d="M156 66 l8 -12"/></g>
+    <g class="layer" data-step="peel" data-until="batter"><path class="banana" d="M46 96 Q100 126 154 82 Q156 76 150 78 Q100 110 50 88 Z"/><path class="banana-peel" d="M150 80 l16 -18 l-4 18 l14 -6 Z"/></g>
+    <g class="layer" data-step="batter" data-until="fry"><path class="batter" d="M42 98 Q100 132 158 82 Q162 72 150 72 Q100 108 48 84 Q38 86 42 98 Z"/></g>
+    <g class="layer" data-step="fry"><path class="fried" d="M42 98 Q100 132 158 82 Q162 72 150 72 Q100 108 48 84 Q38 86 42 98 Z"/><path class="steam" d="M80 64 q-8 -10 0 -20 q8 -10 0 -20 M104 60 q-8 -10 0 -20 q8 -10 0 -20 M128 56 q-8 -10 0 -20 q8 -10 0 -20"/></g>
+  </svg>
+</template>
+<template id="dish-cake">
+  <svg viewBox="0 0 200 150">
+    <g class="layer" data-oops="mix"><path class="steam" d="M150 40 l10 -10 M156 50 l14 -4"/></g>
+    <g class="layer" data-until="bake"><path class="bowl" d="M30 70 H170 Q166 130 100 134 Q34 130 30 70 Z"/></g>
+    <g class="layer" data-step="flour" data-until="mix"><path class="flour" d="M54 72 Q70 46 90 60 Q100 50 108 72 Z"/></g>
+    <g class="layer" data-step="egg" data-until="mix"><ellipse class="egg-white" cx="130" cy="68" rx="20" ry="10"/><circle class="yolk" cx="130" cy="66" r="7"/></g>
+    <g class="layer" data-step="mix" data-until="bake"><path class="batter" d="M40 72 Q100 56 160 72 Z"/><path class="line" d="M70 66 q20 -6 40 0 q20 6 30 0"/></g>
+    <g class="layer" data-step="bake"><ellipse class="plate" cx="100" cy="126" rx="82" ry="16"/><path class="cake" d="M44 120 V78 Q44 66 100 66 Q156 66 156 78 V120 Z"/><path class="icing" d="M44 80 Q44 66 100 66 Q156 66 156 80 Q146 92 136 82 Q124 94 112 82 Q100 94 88 82 Q76 94 64 82 Q54 92 44 80 Z"/><path class="candle" d="M96 40 h8 v26 h-8 Z"/><path class="flame" d="M100 26 q8 8 0 14 q-8 -6 0 -14 Z"/></g>
+  </svg>
+</template>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../shared/kids/kids.js"></script>
+<script src="../shared/kids/random.js"></script>
+<script src="js/recipe.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
