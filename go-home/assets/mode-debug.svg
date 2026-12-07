@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Antennae -->
+  <path d="M19 13 C17 9 14 8 12 9 M29 13 C31 9 34 8 36 9" fill="none" stroke="#22324b" stroke-width="3" stroke-linecap="round"/>
+  <!-- Legs -->
+  <path d="M12 24 H7 M12 31 L8 34 M36 24 H41 M36 31 L40 34" fill="none" stroke="#22324b" stroke-width="3" stroke-linecap="round"/>
+  <!-- Head -->
+  <path d="M16 19 A8 7 0 0 1 32 19 Z" fill="#22324b"/>
+  <!-- Red shell -->
+  <ellipse cx="24" cy="29" rx="12.5" ry="12" fill="#e03a32" stroke="#22324b" stroke-width="3"/>
+  <!-- Center wing line -->
+  <line x1="24" y1="18" x2="24" y2="41" stroke="#22324b" stroke-width="3"/>
+  <!-- Spots -->
+  <circle cx="18" cy="26" r="2.3" fill="#22324b"/>
+  <circle cx="30" cy="26" r="2.3" fill="#22324b"/>
+  <circle cx="18.5" cy="34" r="2" fill="#22324b"/>
+  <circle cx="29.5" cy="34" r="2" fill="#22324b"/>
+  <!-- Top-left shine -->
+  <path d="M16 21.5 A8 8 0 0 1 20 19.5" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

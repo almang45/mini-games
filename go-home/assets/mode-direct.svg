@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Tap ripple rings around fingertip -->
+  <path d="M15 11 A9 9 0 0 1 29 11" fill="none" stroke="#226bd6" stroke-width="3" stroke-linecap="round"/>
+  <!-- Rounded pointing hand -->
+  <path d="M19 23 V13.5 A3 3 0 0 1 25 13.5 V22 H27.5 A2.8 2.8 0 0 1 30.3 24.8 V25.5 H32.2 A2.8 2.8 0 0 1 35 28.3 V32 C35 38 31 42 25 42 H21 C15.5 42 12 38 12 32.5 V27 A3 3 0 0 1 18 27 V29" fill="#ffd9a8" stroke="#22324b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 14 V17" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>
+</svg>
