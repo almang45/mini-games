@@ -52,6 +52,7 @@ to, both here and in `index.html`.
 | **[Kartu Memori](memory-cards/)** | Memory game — find the pairs among colors, animals or numerals and dots, on boards from 4 to 16 cards, with every card named aloud. |
 | **[Jejak Huruf dan Angka](tracing/)** | Tracing game — follow A to Z, a to z and 0 to 9 stroke by stroke in the order they are taught, with a word for every letter and a count for every number. |
 | **[Lanjutkan Pola](patterns/)** | Pattern game — thread the bead that comes next onto a string, twelve levels from AB to ABAC in colors and shapes, read aloud in Indonesian or English. |
+| **[Tombol Ajaib](magic-buttons/)** | Cause-and-effect toy — big buttons switch the light, door, rain, chicken, flower and cat in a garden; free play, guess the shuffled button, or find a two- or three-step chain. |
 | **[Sortir Mainan](toy-sort/)** | Sorting toy — put each toy in the basket that fits its picture, from animals and vehicles to color AND shape, and two levels where the rule is a secret to find. |
 
 Five games play the rules of well-known commercial games under generic
