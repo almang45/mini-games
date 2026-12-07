@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Robot Menari</title>
+<link rel="icon" href="favicon.svg">
+<link rel="manifest" href="../manifest.webmanifest">
+<script src="../shared/register-sw.js" defer></script>
+<link rel="stylesheet" href="../shared/kids/kids.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="back-link" href="../index.html" data-i18n="back">← Semua Game</a>
+    <h1 data-i18n="title">Robot Menari</h1>
+    <div class="toggles">
+      <div class="lang" role="group" data-i18n-label="language">
+        <button type="button" class="lang-btn" data-lang="id" aria-pressed="true">ID</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" data-i18n-label="sound">
+        <span aria-hidden="true" id="soundIcon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="modes" role="tablist" data-i18n-label="modes">
+    <button type="button" role="tab" class="mode" data-mode="free" aria-selected="false" aria-controls="board">
+      <span aria-hidden="true">🎵</span> <span data-i18n="modeFree">Bebas</span>
+    </button>
+    <button type="button" role="tab" class="mode" data-mode="copy" aria-selected="true" aria-controls="board">
+      <span aria-hidden="true">👯</span> <span data-i18n="modeCopy">Tiru</span>
+    </button>
+    <button type="button" role="tab" class="mode" data-mode="loop" aria-selected="false" aria-controls="board">
+      <span aria-hidden="true">🔁</span> <span data-i18n="modeLoop">Ulangi</span>
+    </button>
+  </nav>
+
+  <nav class="steps" id="levels" data-i18n-label="levels"></nav>
+
+  <main class="board" id="board" role="tabpanel">
+    <!-- Robots are cloned from #robotArt. The teacher wears a star antenna so the two never
+         differ by color alone. A robot's pose is .robot[data-move]; .is-beat adds a bounce. -->
+    <div class="stage" id="stage">
+      <div class="robot robot--teacher" id="teacher" role="img"></div>
+      <div class="robot robot--kid" id="kid" role="img"></div>
+    </div>
+
+    <!-- The program: move slots inside an optional repeat bracket with a dot badge (•• = ×2). -->
+    <div class="program" id="program" role="group" data-i18n-label="program">
+      <div class="loop" id="loop">
+        <span class="loop-badge" id="loopBadge" aria-hidden="true"></span>
+        <div class="slots" id="slots"></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="tray" id="tray">
+    <div class="moves" id="moves" role="group" data-i18n-label="moves">
+      <button type="button" class="move-tile" data-move="jump"><span aria-hidden="true">🦘</span></button>
+      <button type="button" class="move-tile" data-move="clap"><span aria-hidden="true">👏</span></button>
+      <button type="button" class="move-tile" data-move="spin"><span aria-hidden="true">🌀</span></button>
+      <button type="button" class="move-tile" data-move="arms"><span aria-hidden="true">🙌</span></button>
+    </div>
+    <div class="controls">
+      <button type="button" class="control" id="btnWatch" data-i18n-label="watch"><span aria-hidden="true">👀</span></button>
+      <button type="button" class="control" id="btnLoop" data-i18n-label="loopBtn"><span aria-hidden="true">🔁</span><span class="control-dots" id="loopDots" aria-hidden="true"></span></button>
+      <button type="button" class="control" id="btnUndo" data-i18n-label="undo"><span aria-hidden="true">↩️</span></button>
+      <button type="button" class="control control--go" id="btnPlay" data-i18n-label="play"><span aria-hidden="true">▶</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Placeholder robot for the design pass: separate head, arms and legs so CSS can pose them. -->
+<template id="robotArt">
+  <svg viewBox="0 0 120 160">
+    <g class="r-all">
+      <g class="r-leg r-leg-l"><rect x="40" y="104" width="14" height="40" rx="6"/><rect class="r-foot" x="34" y="138" width="24" height="10" rx="5"/></g>
+      <g class="r-leg r-leg-r"><rect x="66" y="104" width="14" height="40" rx="6"/><rect class="r-foot" x="62" y="138" width="24" height="10" rx="5"/></g>
+      <g class="r-arm r-arm-l"><rect x="14" y="66" width="12" height="40" rx="6"/><circle class="r-hand" cx="20" cy="108" r="8"/></g>
+      <g class="r-arm r-arm-r"><rect x="94" y="66" width="12" height="40" rx="6"/><circle class="r-hand" cx="100" cy="108" r="8"/></g>
+      <rect class="r-body" x="28" y="60" width="64" height="50" rx="12"/>
+      <circle class="r-dial" cx="60" cy="85" r="9"/>
+      <g class="r-head">
+        <path class="r-antenna" d="M60 14 V4"/>
+        <circle class="r-tip" cx="60" cy="4" r="5"/>
+        <path class="r-star" d="M60 -6 l4 8 8 1 -6 6 2 8 -8 -4 -8 4 2 -8 -6 -6 8 -1 Z"/>
+        <rect class="r-face" x="32" y="14" width="56" height="42" rx="12"/>
+        <circle class="r-eye" cx="48" cy="34" r="6"/>
+        <circle class="r-eye" cx="72" cy="34" r="6"/>
+        <path class="r-mouth" d="M48 46 Q60 54 72 46"/>
+      </g>
+    </g>
+  </svg>
+</template>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../shared/kids/kids.js"></script>
+<script src="../shared/kids/random.js"></script>
+<script src="js/dance.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
