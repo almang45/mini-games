@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Antar Pulang</title>
+<link rel="icon" href="favicon.svg">
+<link rel="manifest" href="../manifest.webmanifest">
+<script src="../shared/register-sw.js" defer></script>
+<link rel="stylesheet" href="../shared/kids/kids.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="back-link" href="../index.html" data-i18n="back">← Semua Game</a>
+    <h1 data-i18n="title">Antar Pulang</h1>
+    <div class="toggles">
+      <div class="lang" role="group" data-i18n-label="language">
+        <button type="button" class="lang-btn" data-lang="id" aria-pressed="true">ID</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" data-i18n-label="sound">
+        <span aria-hidden="true" id="soundIcon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="steps" id="levels" data-i18n-label="levels"></nav>
+
+  <main class="board">
+    <!-- The mode badge shows which kind of level this is: a hand (arrows move at once), a list
+         (fill the slots, then run) or a bug (find the wrong arrow). app.js sets data-mode. -->
+    <p class="prompt" id="prompt" data-mode="direct">
+      <span class="mode-badge" aria-hidden="true"></span>
+      <span id="promptText"></span>
+    </p>
+    <div class="field" id="field">
+      <!-- Cells are drawn by app.js from the level; rocks are .cell.is-rock and the hen's
+           square is .cell.is-home, so their art lives in the stylesheet. -->
+      <div class="grid" id="grid" role="img">
+        <div class="chick" id="chick" aria-hidden="true"><span class="chick-art">🐤</span></div>
+      </div>
+    </div>
+    <div class="program" id="program" role="group" data-i18n-label="program"></div>
+  </main>
+
+  <div class="tray">
+    <div class="pad" id="pad" role="group" data-i18n-label="arrows">
+      <button type="button" class="arrow" data-dir="up" data-i18n-label="up">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7 L40 25 H30 V41 H18 V25 H8 Z"/></svg>
+      </button>
+      <button type="button" class="arrow" data-dir="left" data-i18n-label="left">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 24 L25 8 V18 H41 V30 H25 V40 Z"/></svg>
+      </button>
+      <button type="button" class="arrow" data-dir="down" data-i18n-label="down">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41 L8 23 H18 V7 H30 V23 H40 Z"/></svg>
+      </button>
+      <button type="button" class="arrow" data-dir="right" data-i18n-label="right">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M41 24 L23 40 V30 H7 V18 H23 V8 Z"/></svg>
+      </button>
+    </div>
+    <div class="controls" id="controls">
+      <button type="button" class="control control--go" id="btnRun" data-i18n-label="run">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40 Z"/></svg>
+      </button>
+      <button type="button" class="control" id="btnUndo" data-i18n-label="undo">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 10 L6 22 L20 34 V26 H30 a6 6 0 0 1 0 12 H24 V44 H30 a12 12 0 0 0 0 -24 H20 Z"/></svg>
+      </button>
+      <button type="button" class="control" id="btnReset" data-i18n-label="reset">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8 a16 16 0 1 0 16 16 h-6 a10 10 0 1 1 -10 -10 v7 l11 -10 l-11 -10 Z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../shared/kids/kids.js"></script>
+<script src="js/route.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
