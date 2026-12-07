@@ -1,7 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="22" fill="#9ccf7a"/>
-  <path d="M14 50 H70" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"/>
-  <circle cx="24" cy="50" r="13" fill="#f2b705" stroke="#22324b" stroke-width="3"/>
-  <path d="M35 49 l6 2 l-6 2 z" fill="#e2732b"/>
-  <path d="M58 30 L86 50 L58 70 Z" fill="#1c5cc8" stroke="#22324b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Rounded meadow backdrop with subtle ink frame for light & dark browser tabs -->
+  <rect width="100" height="100" rx="22" fill="#9fd378"/>
+  <rect x="3" y="3" width="94" height="94" rx="19" fill="none" stroke="#22324b" stroke-opacity="0.22" stroke-width="3"/>
+  <!-- Dashed storybook path -->
+  <path d="M22 72 H70" stroke="#fff4dc" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/>
+  <!-- Golden-yellow storybook chick (left) -->
+  <path d="M24 31 C25 23 31 22 32 30" fill="#f6c318" stroke="#22324b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="28" cy="48" r="18" fill="#f6c318" stroke="#22324b" stroke-width="3.8"/>
+  <path d="M18 39 A11.5 11.5 0 0 1 27 34" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="34" cy="44" r="3" fill="#22324b"/>
+  <path d="M44 44.5 L53 48.5 L44 52.5 Z" fill="#f29b4b" stroke="#22324b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Chunky bright-blue right arrow (right) -->
+  <path d="M58 38 H71 V29 L90 48 L71 67 V58 H58 Z" fill="#226bd6" stroke="#22324b" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M63 44 H72" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
 </svg>
