@@ -1,7 +1,7 @@
 /* Robot Menari (Direction A — Warm Storybook Flat):
-   Original toy robots dance on a framed storybook puppet-theater stage (assets/stage-backdrop.webp),
-   the program row sits directly below with tactile move tiles and a repeat bracket, and chunky
-   high-contrast move/control tiles sit in the bottom shelf nearest the hands.
+   Original storybook toy robots (transparent WebP pose sprites) dance on a framed puppet-theater
+   stage (assets/stage-backdrop.webp), the program row sits directly below with tactile move tiles
+   and a repeat bracket, and chunky high-contrast move/control tiles sit in the bottom shelf.
    Top bar, mode tabs, level strip, and toast come from shared/kids/kids.css. */
 
 :root {
@@ -22,14 +22,6 @@
   --warm-orange: #f29b4b;
   --honey-wood: #c98245;
   --terracotta: #d45d43;
-
-  /* Kid robot palette (overridden on .robot--teacher) */
-  --robot-main: #226bd6;
-  --robot-limb: #5b96ea;
-  --robot-accent: #f29b4b;
-  --robot-visor: #fff4dc;
-  --robot-cheek: #f4978e;
-  --robot-tip: #e03a32;
 }
 
 .app { height: 100vh; height: 100dvh; gap: 8px; }
@@ -72,8 +64,8 @@
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  gap: 6%;
-  padding: 18px 8% 10px;
+  gap: 4%;
+  padding: 16px 6% 10px;
   border-radius: 26px;
   border: 5px solid var(--ceramic);
   outline: 3px solid var(--ink);
@@ -97,222 +89,88 @@
 .robot {
   position: relative;
   z-index: 2;
-  flex: 0 1 40%;
-  height: 88%;
-  max-height: 270px;
+  flex: 0 1 44%;
+  height: 92%;
+  max-height: 280px;
   min-width: 0;
   min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
 }
-.robot svg {
+/* Instructor stands taller than the kid student on both desktop and mobile */
+.robot--teacher { flex: 0 1 52%; height: 98%; max-height: 300px; }
+.robot--kid { flex: 0 1 38%; height: 76%; max-height: 234px; }
+.board.is-free .robot--teacher { display: none; }
+.board.is-free .robot--kid { flex: 0 1 56%; height: 90%; max-height: 274px; }
+
+.robot-rig {
+  position: relative;
   width: 100%;
   height: 100%;
-  display: block;
-  overflow: visible;
-}
-.board.is-free .robot--teacher { display: none; }
-.board.is-free .robot--kid { flex: 0 1 54%; }
-
-/* Teacher robot theme (distinct warm sun-yellow + star antenna + bowtie silhouette) */
-.robot--teacher {
-  --robot-main: #f6c318;
-  --robot-limb: #f8d45c;
-  --robot-accent: #d45d43;
-}
-
-.r-all, .r-arm, .r-leg, .r-head, .r-shadow {
-  transform-box: fill-box;
+  max-width: 280px;
+  aspect-ratio: 1 / 1;
+  transform-origin: 50% 92%;
   transition: transform var(--beat) cubic-bezier(0.34, 1.4, 0.64, 1);
 }
-.r-all { transform-origin: 50% 94%; }
-.r-arm { transform-origin: 50% 10%; }
-.r-leg { transform-origin: 50% 0%; }
-.r-head { transform-origin: 50% 100%; }
+
 .r-shadow {
-  transform-origin: 50% 50%;
-  fill: var(--ink);
-  fill-opacity: 0.22;
-}
-
-/* Robot shapes */
-.r-body, .r-face {
-  fill: var(--robot-main);
-  stroke: var(--ink);
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-}
-.r-limb, .r-ear {
-  fill: var(--robot-limb);
-  stroke: var(--ink);
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-}
-.r-joint, .r-neck {
-  fill: var(--shelf);
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-.r-cuff {
-  fill: var(--warm-cream);
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-.r-foot, .r-hand {
-  fill: var(--robot-accent);
-  stroke: var(--ink);
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-}
-.r-chest-plate {
-  fill: var(--robot-visor);
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-.r-dial {
-  fill: var(--ceramic);
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-.r-dial-mark {
-  fill: none;
-  stroke: var(--move-jump);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.r-dial-pin { fill: var(--ink); }
-
-.r-visor {
-  fill: var(--robot-visor);
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-.r-eye { fill: var(--ink); }
-.r-eye-glint { fill: var(--ceramic); }
-.r-cheek { fill: var(--robot-cheek); fill-opacity: 0.72; }
-.r-mouth, .r-antenna {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-}
-.r-shine {
-  fill: none;
-  stroke: var(--ceramic);
-  stroke-opacity: 0.55;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-}
-.r-tip {
-  fill: var(--robot-tip);
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-.r-tip-shine {
-  fill: none;
-  stroke: var(--ceramic);
-  stroke-opacity: 0.7;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-
-/* Teacher-only silhouette elements (star topper + bowtie + chest star) */
-.r-star {
-  fill: var(--ceramic);
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linejoin: round;
-  display: none;
-}
-.r-teacher-badge { display: none; }
-.r-bowtie {
-  fill: var(--terracotta);
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-.r-bowtie-knot {
-  fill: var(--warm-cream);
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-.r-chest-star {
-  fill: var(--move-clap);
-  stroke: var(--ink);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-
-.robot--teacher .r-star,
-.robot--teacher .r-teacher-badge { display: inline; }
-.robot--teacher .r-tip,
-.robot--teacher .r-tip-shine,
-.robot--teacher .r-kid-dial { display: none; }
-
-/* Pose graphic cues (hidden at rest, visible on matching pose — readable even with reduced motion) */
-.r-cue {
-  opacity: 0;
-  transition: opacity 0.14s ease;
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: 48%;
+  height: 7%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgba(34, 50, 75, 0.24);
+  transition: transform var(--beat) ease, opacity var(--beat) ease;
   pointer-events: none;
 }
-.r-cue-jump path {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-}
-.r-cue-clap path {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-}
-.r-cue-spin path {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.r-cue-arms path {
-  fill: var(--move-clap);
-  stroke: var(--ink);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
+
+.r-pose {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.08s ease;
 }
 
-/* Key poses */
-.robot[data-move="jump"] .r-all { transform: translateY(-16%); }
-.robot[data-move="jump"] .r-shadow { transform: scale(0.72); }
-.robot[data-move="jump"] .r-leg-l { transform: rotate(20deg); }
-.robot[data-move="jump"] .r-leg-r { transform: rotate(-20deg); }
-.robot[data-move="jump"] .r-arm-l { transform: rotate(32deg); }
-.robot[data-move="jump"] .r-arm-r { transform: rotate(-32deg); }
-.robot[data-move="jump"] .r-cue-jump { opacity: 1; }
+/* Show only the matching character set */
+.robot--kid .r-teacher,
+.robot--teacher .r-kid {
+  display: none;
+}
 
-.robot[data-move="clap"] .r-all { transform: translateY(-2%); }
-.robot[data-move="clap"] .r-arm-l { transform: rotate(-68deg); }
-.robot[data-move="clap"] .r-arm-r { transform: rotate(68deg); }
-.robot[data-move="clap"] .r-head { transform: rotate(-4deg); }
-.robot[data-move="clap"] .r-cue-clap { opacity: 1; }
+/* Idle pose shown when no move is active */
+.robot:not([data-move]) .r-pose--idle { opacity: 1; }
 
-.robot[data-move="spin"] .r-all { transform: scaleX(-1) rotate(-7deg); }
-.robot[data-move="spin"] .r-head { transform: rotate(12deg); }
-.robot[data-move="spin"] .r-arm-l { transform: rotate(42deg); }
-.robot[data-move="spin"] .r-arm-r { transform: rotate(-42deg); }
-.robot[data-move="spin"] .r-cue-spin { opacity: 1; }
-.robot[data-move="spin"].is-beat .r-all { animation: spin calc(var(--beat) * 1.55) ease; }
+/* Active pose sprite swaps + lively beat motion */
+.robot[data-move="jump"] .r-pose--jump { opacity: 1; }
+.robot[data-move="jump"] .robot-rig { transform: translateY(-10%) scale(1.04); }
+.robot[data-move="jump"] .r-shadow { transform: translateX(-50%) scale(0.68); opacity: 0.55; }
 
-.robot[data-move="arms"] .r-all { transform: translateY(-4%); }
-.robot[data-move="arms"] .r-arm-l { transform: rotate(155deg); }
-.robot[data-move="arms"] .r-arm-r { transform: rotate(-155deg); }
-.robot[data-move="arms"] .r-head { transform: translateY(-4%); }
-.robot[data-move="arms"] .r-cue-arms { opacity: 1; }
+.robot[data-move="clap"] .r-pose--clap { opacity: 1; }
+.robot[data-move="clap"] .robot-rig { transform: translateY(-2%) scale(1.04); }
 
-.robot.is-happy { animation: pop 0.5s ease 2; }
-.robot.is-confused { animation: wobble 0.5s ease; }
+.robot[data-move="spin"] .r-pose--spin { opacity: 1; }
+.robot[data-move="spin"].is-beat .robot-rig { animation: spin-dance calc(var(--beat) * 1.5) ease; }
 
-@keyframes spin {
-  from { transform: rotate(0); }
-  to { transform: scaleX(-1) rotate(-367deg); }
+.robot[data-move="arms"] .r-pose--arms { opacity: 1; }
+.robot[data-move="arms"] .robot-rig { transform: translateY(-4%) scale(1.04); }
+
+.robot.is-happy .robot-rig { animation: pop 0.5s ease 2; }
+.robot.is-confused .robot-rig { animation: wobble 0.5s ease; }
+
+@keyframes spin-dance {
+  0% { transform: scaleX(1) rotate(0deg); }
+  35% { transform: scaleX(0.25) rotate(-6deg); }
+  70% { transform: scaleX(-1) rotate(5deg); }
+  100% { transform: scaleX(1) rotate(0deg); }
 }
 
 /* ---- program rail & repeat bracket -------------------------------------------------- */
@@ -395,7 +253,7 @@
   background-color: var(--ceramic);
   background-repeat: no-repeat;
   background-position: center;
-  background-size: 74% 74%;
+  background-size: 76% 76%;
   color: transparent;
   box-shadow: 0 4px 0 rgba(34, 50, 75, 0.24), inset 0 4px 0 rgba(255, 255, 255, 0.28);
 }
@@ -552,8 +410,8 @@
 }
 
 .tile-ico {
-  width: 72%;
-  height: 72%;
+  width: 76%;
+  height: 76%;
   display: block;
   pointer-events: none;
 }
@@ -627,9 +485,7 @@
 
 /* Reduced motion: static pose switches & static highlight rings */
 @media (prefers-reduced-motion: reduce) {
-  .robot[data-move="spin"].is-beat .r-all {
-    animation: none;
-  }
+  .robot[data-move="spin"].is-beat .robot-rig,
   .slot.is-hinted,
   .control.is-hinted {
     animation: none;
@@ -648,7 +504,8 @@
   .stage {
     border-radius: 22px;
     border-width: 4px;
-    padding: 12px 6% 8px;
+    padding: 12px 2% 8px;
+    gap: 2%;
   }
   .tray {
     gap: 8px;
@@ -679,7 +536,7 @@
     flex-direction: row;
     align-items: stretch;
   }
-  .stage { height: 100%; padding: 10px 6% 6px; }
+  .stage { height: 100%; padding: 10px 4% 6px; }
   .robot { max-height: 100%; }
   .program { align-self: center; }
   .tray {

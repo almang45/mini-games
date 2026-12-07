@@ -50,22 +50,44 @@ slot state reads in grayscale.
   and leaf green (#1f8a4c), two soft translucent pale-yellow spotlight beams, warm honey-wood
   (#c98245) stage floor along the bottom with wooden plank lines and lighter front lip; no
   characters, robots, text, or UI."*
+- `assets/robot-kid-idle.webp`, `assets/robot-kid-jump.webp`, `assets/robot-kid-clap.webp`,
+  `assets/robot-kid-spin.webp`, `assets/robot-kid-arms.webp` (384×384 transparent WebP sprites,
+  14–17 KB each) — AI-generated (Antigravity generate_image), 2026-12-07. Prompt: *"Clean
+  character sprite sheet for a preschool kids' robot dance game in Warm Storybook Flat style on
+  pure solid flat white background (#FFFFFF), 3×2 grid, unbroken deep-navy (#22324b) outer
+  outlines, no shadows/cards/text: original cute friendly blue-and-orange toy Kid Robot with
+  cream face screen, red ball antenna, white chest rhythm dial, orange mittens and boots across
+  5 poses (idle, joyful star jump, clapping hands with yellow sparks, 3/4 spinning twirl, arms
+  raised high in Y pose with yellow sparkle stars)."*
+- `assets/robot-teacher-idle.webp`, `assets/robot-teacher-jump.webp`,
+  `assets/robot-teacher-clap.webp`, `assets/robot-teacher-spin.webp`,
+  `assets/robot-teacher-arms.webp` (384×384 transparent WebP sprites, 12–17 KB each) —
+  AI-generated (Antigravity generate_image), 2026-12-07. Prompt: *"Clean character sprite sheet
+  for a preschool kids' robot dance game in Warm Storybook Flat style on pure solid flat white
+  background (#FFFFFF), 3×2 grid, unbroken deep-navy (#22324b) outer outlines, no
+  shadows/cards/text: original friendly taller adult-proportioned sun-yellow dance instructor
+  Teacher Robot with slimmer articulated limbs, cream face screen, round navy teacher glasses,
+  white 5-pointed star antenna, terracotta-red bow tie, chest star emblem, terracotta gloves
+  and boots across 5 poses (standing idle, joyful star jump, clapping hands with yellow sparks,
+  graceful 3/4 spinning twirl, arms raised high in Y pose with yellow sparkle stars)."*
 - `assets/move-jump.svg`, `assets/move-clap.svg`, `assets/move-spin.svg`, `assets/move-arms.svg`
   — hand-written SVGs (`viewBox="0 0 64 64"`) for the four dance move icons, also mirrored
   inline in the tray `.move-tile` buttons.
-- `#robotArt` template in `index.html`, control button icons, mode tab icons, and `favicon.svg`
-  — hand-written SVGs styled via CSS variables in `css/style.css`. Teacher and kid robots differ
-  by silhouette (star antenna, bowtie, and chest star vs. ball antenna and rhythm dial) as well
-  as color. Each pose is a still shape with graphic motion cues, so with `prefers-reduced-motion`
-  the robot switches pose clearly without motion.
+- Control button icons, mode tab icons, and `favicon.svg` — hand-written SVGs styled via CSS
+  variables in `css/style.css`. Teacher and kid robots differ by silhouette (star antenna,
+  bowtie, and chest star vs. ball antenna and rhythm dial) as well as color. Each pose swaps
+  directly to a still sprite, so with `prefers-reduced-motion` the robot switches pose clearly
+  without extra motion.
 
 ## Project layout
 
 ```
 index.html                  page shell: top bar, mode tabs, level strip, robots, program, tray
-css/style.css               Warm Storybook Flat styling, robot poses, and slot states
+css/style.css               Warm Storybook Flat styling, robot pose swaps, and slot states
 favicon.svg                 dancing blue toy robot icon
 assets/stage-backdrop.webp  puppet-theater stage backdrop (16:9)
+assets/robot-kid-*.webp     Kid Robot transparent pose sprites (idle, jump, clap, spin, arms)
+assets/robot-teacher-*.webp Teacher Robot transparent pose sprites (idle, jump, clap, spin, arms)
 assets/move-*.svg           hand-written move icons (jump, clap, spin, arms)
 js/dance.js                 pure rules: programs, expanding loops, comparing, levels and dances (no DOM)
 js/app.js                   controller: building the program, the beat, notes, marks, saving
