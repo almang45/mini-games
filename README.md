@@ -54,6 +54,7 @@ to, both here and in `index.html`.
 | **[Lanjutkan Pola](patterns/)** | Pattern game — thread the bead that comes next onto a string, twelve levels from AB to ABAC in colors and shapes, read aloud in Indonesian or English. |
 | **[Tombol Ajaib](magic-buttons/)** | Cause-and-effect toy — big buttons switch the light, door, rain, chicken, flower and cat in a garden; free play, guess the shuffled button, or find a two- or three-step chain. |
 | **[Robot Menari](robot-dance/)** | Move-sequence toy — build a dance from four moves, each with its own note; copy a teacher robot, then wrap the moves in a repeat block for dances that go round again. |
+| **[Resep Kue](recipe/)** | Step-order toy — cook five simple recipes by tapping the steps in order, from a dotted picture recipe or on your own, where more than one order can be right. |
 
 Five games play the rules of well-known commercial games under generic
 names, and reuse none of their names, card text or artwork:
