@@ -1,14 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <clipPath id="r"><circle cx="38" cy="40" r="22"/></clipPath>
-    <clipPath id="y"><circle cx="62" cy="40" r="22"/></clipPath>
-  </defs>
   <rect width="100" height="100" rx="22" fill="#e6eef1"/>
-  <circle cx="38" cy="40" r="22" fill="#e2232b"/>
-  <circle cx="62" cy="40" r="22" fill="#ffd200"/>
-  <circle cx="50" cy="61" r="22" fill="#1c5cc8"/>
-  <circle cx="62" cy="40" r="22" fill="#f88010" clip-path="url(#r)"/>
-  <circle cx="50" cy="61" r="22" fill="#762c9c" clip-path="url(#r)"/>
-  <circle cx="50" cy="61" r="22" fill="#1a9e4c" clip-path="url(#y)"/>
-  <g clip-path="url(#r)"><circle cx="50" cy="61" r="22" fill="#704428" clip-path="url(#y)"/></g>
+  <rect x="3" y="3" width="94" height="94" rx="19" fill="none" stroke="#22324b" stroke-opacity="0.2" stroke-width="3"/>
+  <!-- Three primary paint drops above the bowl -->
+  <path d="M26 14 C26 14 35 24 35 30 A9 9 0 1 1 17 30 C17 24 26 14 26 14 Z" fill="#e03a32" stroke="#22324b" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M22.5 29 A4.5 4.5 0 0 1 25 25" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M50 10 C50 10 59 20 59 26 A9 9 0 1 1 41 26 C41 20 50 10 50 10 Z" fill="#f6c318" stroke="#22324b" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M46.5 25 A4.5 4.5 0 0 1 49 21" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M74 14 C74 14 83 24 83 30 A9 9 0 1 1 65 30 C65 24 74 14 74 14 Z" fill="#226bd6" stroke="#22324b" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M70.5 29 A4.5 4.5 0 0 1 73 25" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Paint surface peeking over the rim -->
+  <path d="M18 52 Q34 40 50 48 Q66 40 82 52 Z" fill="#f29b4b" stroke="#22324b" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M42 47 Q52 40 64 47 L60 52 H40 Z" fill="#1f8a4c"/>
+  <!-- Ceramic mixing bowl -->
+  <path d="M13 51 H87 C85 75 70 87 50 87 C30 87 15 75 13 51 Z" fill="#ffffff" stroke="#22324b" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M20 59 H80" fill="none" stroke="#dce5eb" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M24 69 Q33 77 45 78" fill="none" stroke="#dce5eb" stroke-width="3.5" stroke-linecap="round"/>
 </svg>
