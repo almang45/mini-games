@@ -1,12 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <rect width="100" height="100" rx="22" fill="#e6eef1"/>
-  <rect x="12" y="12" width="62" height="62" rx="8" fill="#fff" stroke="#22324b" stroke-width="3.5"/>
-  <path d="M43 62 C30 52 21 45 21 35 C21 28 26 24 32 24 C37 24 41 27 43 31 Z" fill="#3e3b8f"/>
-  <path d="M43 62 C30 52 21 45 21 35 C21 28 26 24 32 24 C37 24 41 27 43 31 C45 27 49 24 54 24 C60 24 65 28 65 35 C65 45 56 52 43 62 Z" fill="none" stroke="#22324b" stroke-width="3.5" stroke-linejoin="round"/>
-  <g transform="rotate(40 74 70)">
-    <rect x="67" y="52" width="14" height="40" rx="2.5" fill="#3e3b8f"/>
-    <path d="M67 53 L72.5 40 Q74 37.5 75.5 40 L81 53 Z" fill="#3e3b8f"/>
-    <rect x="67" y="60" width="14" height="3" fill="rgba(0,0,0,0.2)"/>
-    <rect x="67" y="82" width="14" height="3" fill="rgba(0,0,0,0.2)"/>
+  <rect x="3" y="3" width="94" height="94" rx="19" fill="none" stroke="#22324b" stroke-opacity="0.2" stroke-width="3"/>
+  <!-- White coloring page -->
+  <rect x="12" y="13" width="64" height="72" rx="10" fill="#ffffff" stroke="#22324b" stroke-width="3.5"/>
+  <!-- Half-colored golden heart -->
+  <path d="M44 68 C29 57 22 49 22 39 C22 31 28 26 35 26 C40 26 43 29 44 33 Z" fill="#f6c318"/>
+  <path d="M44 68 C29 57 22 49 22 39 C22 31 28 26 35 26 C40 26 43 29 44 33 C45 29 48 26 53 26 C60 26 66 31 66 39 C66 49 59 57 44 68 Z" fill="none" stroke="#22324b" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Chunky crimson crayon -->
+  <g transform="rotate(38 72 64)">
+    <path d="M64 46 L70 31 Q72 28 74 31 L80 46 Z" fill="#e03a32" stroke="#22324b" stroke-width="3.5" stroke-linejoin="round"/>
+    <rect x="62" y="45" width="20" height="40" rx="4" fill="#e03a32" stroke="#22324b" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M63.5 54 H80.5 M63.5 75 H80.5" stroke="#22324b" stroke-width="3.5"/>
+    <path d="M68 59 V70" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/>
   </g>
 </svg>
