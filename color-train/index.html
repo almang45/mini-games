@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Kereta Warna</title>
+<link rel="icon" href="favicon.svg">
+<link rel="manifest" href="../manifest.webmanifest">
+<script src="../shared/register-sw.js" defer></script>
+<link rel="stylesheet" href="../shared/kids/kids.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="back-link" href="../index.html" data-i18n="back">← Semua Game</a>
+    <h1 data-i18n="title">Kereta Warna</h1>
+    <div class="toggles">
+      <div class="lang" role="group" data-i18n-label="language">
+        <button type="button" class="lang-btn" data-lang="id" aria-pressed="true">ID</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" data-i18n-label="sound">
+        <span aria-hidden="true" id="soundIcon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="modes" role="tablist" data-i18n-label="modes">
+    <button type="button" role="tab" class="mode" data-mode="copy" aria-selected="true" aria-controls="board">
+      <span aria-hidden="true">👁️</span> <span data-i18n="modeCopy">Tiru</span>
+    </button>
+    <button type="button" role="tab" class="mode" data-mode="remember" aria-selected="false" aria-controls="board">
+      <span aria-hidden="true" class="mode-lock">🔒</span> <span data-i18n="modeRemember">Ingat</span>
+    </button>
+  </nav>
+
+  <nav class="steps" id="levels" data-i18n-label="levels"></nav>
+
+  <main class="board" id="board" role="tabpanel">
+    <!-- Cars are drawn by app.js as .car[data-color][data-cargo] with --car set; their body,
+         wheels, per-color pattern and cargo shape all come from the stylesheet. The engine is
+         cloned from #locoArt into both trains. -->
+    <div class="yard" id="yard">
+      <div class="train" id="target" role="img"></div>
+      <div class="tunnel" aria-hidden="true"><span class="tunnel-mouth"></span></div>
+    </div>
+    <div class="rail" aria-hidden="true"></div>
+    <div class="train train--build" id="build" role="img"></div>
+    <div class="rail" aria-hidden="true"></div>
+    <div class="rounds" id="rounds" aria-hidden="true"></div>
+    <div class="actions">
+      <button type="button" class="action" id="btnListen">
+        <span aria-hidden="true">🔈</span> <span data-i18n="listen">Dengar</span>
+      </button>
+      <button type="button" class="action" id="btnPeek" hidden>
+        <span aria-hidden="true">👀</span> <span data-i18n="peek">Intip</span>
+      </button>
+    </div>
+  </main>
+
+  <div class="tray" id="tray" role="group" data-i18n-label="tray"></div>
+</div>
+
+<template id="locoArt">
+  <div class="loco" aria-hidden="true">
+    <svg viewBox="0 0 80 60">
+      <rect class="loco-cab" x="40" y="6" width="34" height="38" rx="4"/>
+      <rect class="loco-window" x="47" y="12" width="20" height="14" rx="2"/>
+      <rect class="loco-boiler" x="6" y="22" width="40" height="22" rx="8"/>
+      <rect class="loco-chimney" x="12" y="8" width="10" height="16" rx="2"/>
+      <path class="loco-guard" d="M2 44 L10 36 V44 Z"/>
+      <circle class="wheel" cx="18" cy="48" r="8"/>
+      <circle class="wheel" cx="40" cy="48" r="8"/>
+      <circle class="wheel" cx="62" cy="48" r="8"/>
+    </svg>
+    <span class="smoke"></span>
+  </div>
+</template>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../shared/kids/kids.js"></script>
+<script src="../color-fusion/js/mix.js"></script>
+<script src="../shared/kids/random.js"></script>
+<script src="js/train.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
