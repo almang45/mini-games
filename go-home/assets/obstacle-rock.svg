@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ground shadow -->
+  <ellipse cx="32" cy="52" rx="23" ry="6.5" fill="#5e8d44" fill-opacity="0.45"/>
+  <!-- Small side pebble -->
+  <path d="M44 49 C44 43 49 40 53 41 C57 42 58 46 57 50 C56 53 52 54 48 54 C45 54 44 52 44 49 Z" fill="#8b96a3" stroke="#22324b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Main rounded garden boulder -->
+  <path d="M10 47 C9 34 15 21 26 17 C36 13 48 19 52 31 C55 40 52 50 43 52 C33 54 18 54 12 51 C10.6 50.2 10 48.8 10 47 Z" fill="#9ea9b5" stroke="#22324b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Lower flat shadow band -->
+  <path d="M13 46 C22 48 39 48 49 44 C48 48 45 50 41 51 C31 52.5 18 52.5 13 49.5 Z" fill="#7c8794"/>
+  <!-- Top-left 45-degree storybook highlight -->
+  <path d="M17 31 C19 24 25 20 32 19.5" fill="none" stroke="#dce4ec" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="38" cy="22" r="2.2" fill="#dce4ec"/>
+  <!-- Cute moss tuft at base -->
+  <path d="M13 49 C15 43 20 42 23 46 C25 43 29 44 30 49 Z" fill="#5ea347" stroke="#22324b" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>

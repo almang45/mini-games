@@ -27,10 +27,28 @@ shared with the other Kids games.
 
 ## Art
 
-The chick, hen, rocks, arrows and control glyphs are placeholders for the design pass
-(`design/go-home`). The chick is `#chick` (`is-confused`, `is-happy`), cells are `.cell` with
-`is-rock` / `is-home` (their art is in the stylesheet), arrow tiles are `.arrow[data-dir]` and
-the program slots copy their SVG, so a redrawn arrow shows in both. Slot states are
+Visual direction: **Warm Storybook Flat** (Direction A, chosen in epic #27) — flat rounded shapes,
+uniform `--ink` (`#22324b`) outlines, top-left 45° lighting, and high-contrast toy buttons
+(white on blue/green, `--ink` on yellow/white) so every state reads in grayscale.
+
+- `assets/chick-idle.webp`, `assets/chick-happy.webp`, `assets/chick-confused.webp`,
+  `assets/hen-coop.webp` (320×320 transparent character & coop sprites) — AI-generated
+  (Antigravity generate_image), 2026-12-07. Prompt: *"Clean 2x2 character sprite sheet for a
+  preschool children's storybook game on pure solid flat white background (#FFFFFF) in Warm
+  Storybook Flat style with uniform unbroken dark-navy outer outlines (#22324b) and top-left
+  45-degree lighting: golden-yellow baby chick standing, golden-yellow baby chick celebrating
+  with wings raised, golden-yellow baby chick gently puzzled with a small light-blue sweatdrop
+  (no text or question mark), and warm cream-white mother hen in a golden straw nest inside an
+  arched honey-wood (#c98245) and terracotta-roofed (#d45d43) little coop."*
+- Grid tiles and obstacles (`assets/tile-grass.svg`, `assets/obstacle-rock.svg`), mode icons
+  (`assets/mode-direct.svg`, `assets/mode-plan.svg`, `assets/mode-debug.svg`), program slot
+  status badges (`assets/badge-play.svg`, `assets/badge-error.svg`, `assets/badge-swap.svg`),
+  the 4 arrow tiles, control glyphs (▶ ↩ ↻), and `favicon.svg` — hand-written SVGs styled via
+  CSS variables in `css/style.css`.
+
+The chick is `#chick` (`is-confused`, `is-happy`), cells are `.cell` with `is-rock` / `is-home`
+(styled in `css/style.css`), arrow tiles are `.arrow[data-dir]` and the program slots clone their
+SVG so the same hand-written arrow adapts via CSS variables in both places. Slot states are
 `is-filled`, `is-active`, `is-error`, `is-selected` and `is-hinted`, each marked by more than
 color.
 
@@ -39,6 +57,8 @@ color.
 ```
 index.html             page shell: top bar, level strip, grid, program slots, arrow pad, controls
 css/style.css          game styling (the shared look is ../shared/kids/kids.css)
+assets/*.webp          transparent character and coop sprites (chick states, mother hen in coop)
+assets/*.svg           hand-written grass tile, rock obstacle, mode icons, and slot status badges
 favicon.svg            a chick and an arrow
 js/route.js            pure rules: levels, steps, running a program, distances, hints (no DOM)
 js/app.js              controller: rendering, running the program, speech, saving
