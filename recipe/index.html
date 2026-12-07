@@ -30,10 +30,10 @@
 
   <nav class="modes" role="tablist" data-i18n-label="modes">
     <button type="button" role="tab" class="mode" data-mode="follow" aria-selected="true" aria-controls="board">
-      <span aria-hidden="true">📜</span> <span data-i18n="modeFollow">Ikuti Resep</span>
+      <img class="ui-icon" src="assets/ui/mode-follow.svg" alt="" aria-hidden="true"> <span data-i18n="modeFollow">Ikuti Resep</span>
     </button>
     <button type="button" role="tab" class="mode" data-mode="free" aria-selected="false" aria-controls="board">
-      <span aria-hidden="true">🧑‍🍳</span> <span data-i18n="modeFree">Masak Sendiri</span>
+      <img class="ui-icon" src="assets/ui/mode-free.svg" alt="" aria-hidden="true"> <span data-i18n="modeFree">Masak Sendiri</span>
     </button>
   </nav>
 
@@ -48,13 +48,16 @@
          done; layers with data-until hide once that step is done; data-oops layers flash when
          that step is tapped too early. -->
     <div class="stage" id="stage">
-      <div class="goal" id="goal" aria-hidden="true"></div>
-      <div class="dish" id="dish" role="img"></div>
+      <div class="kitchen-frame">
+        <img class="kitchen-bg" src="assets/kitchen-bg.webp" alt="" aria-hidden="true">
+        <div class="goal" id="goal" aria-hidden="true"></div>
+        <div class="dish" id="dish" role="img"></div>
+      </div>
     </div>
 
     <div class="actions">
       <button type="button" class="action" id="btnListen">
-        <span aria-hidden="true">🔈</span> <span data-i18n="listen">Dengar</span>
+        <img class="ui-icon" src="assets/ui/listen.svg" alt="" aria-hidden="true"> <span data-i18n="listen">Dengar</span>
       </button>
     </div>
   </main>
@@ -64,54 +67,192 @@
   <div class="tray" id="tray" role="group" data-i18n-label="tray"></div>
 </div>
 
-<!-- Dish art, one per recipe, in a 200x150 box. Placeholders for the design pass. -->
+<!-- Dish art (Warm Storybook Flat), one per recipe, in a 200x150 box. -->
 <template id="dish-bread-jam">
   <svg viewBox="0 0 200 150">
-    <ellipse class="plate" cx="100" cy="112" rx="86" ry="26"/>
-    <g class="layer" data-oops="jam"><path class="jam" d="M70 112 q10 -14 22 -4 q12 -12 22 2 q10 2 4 10 q-16 10 -36 4 q-18 -2 -12 -12 Z"/></g>
-    <g class="layer" data-step="bread"><path class="bread" d="M52 108 V60 Q52 34 100 34 Q148 34 148 60 V108 Z"/><path class="crumb" d="M62 102 V62 Q62 44 100 44 Q138 44 138 62 V102 Z"/></g>
-    <g class="layer" data-step="jam"><path class="jam" d="M70 92 V66 Q70 54 100 54 Q130 54 130 66 V92 Q116 98 100 92 Q84 98 70 92 Z"/></g>
+    <ellipse class="dish-shadow" cx="100" cy="126" rx="82" ry="14"/>
+    <ellipse class="plate" cx="100" cy="114" rx="84" ry="24"/>
+    <ellipse class="plate-rim" cx="100" cy="112" rx="64" ry="15"/>
+    <g class="layer" data-oops="jam">
+      <path class="jam" d="M68 112 Q80 96 96 105 Q110 94 124 108 Q138 111 130 121 Q110 130 84 124 Q60 122 68 112 Z"/>
+      <circle class="jam" cx="142" cy="116" r="5"/>
+      <circle class="jam" cx="56" cy="118" r="4"/>
+      <path class="shine" d="M84 109 Q96 104 108 109"/>
+    </g>
+    <g class="layer" data-step="bread">
+      <path class="bread" d="M52 108 V62 C52 38 68 32 100 32 C132 32 148 38 148 62 V108 A10 10 0 0 1 138 116 H62 A10 10 0 0 1 52 108 Z"/>
+      <path class="crumb" d="M62 106 V64 C62 46 74 42 100 42 C126 42 138 46 138 64 V106 Z"/>
+      <path class="shine" d="M72 54 Q84 46 98 48"/>
+      <circle class="crumb-dot" cx="80" cy="90" r="3"/>
+      <circle class="crumb-dot" cx="118" cy="84" r="2.5"/>
+      <circle class="crumb-dot" cx="104" cy="98" r="2.5"/>
+    </g>
+    <g class="layer" data-step="jam">
+      <path class="jam" d="M68 94 V68 C68 54 80 50 100 50 C120 50 132 54 132 68 V94 Q120 103 108 95 Q96 104 84 95 Q74 102 68 94 Z"/>
+      <path class="shine" d="M80 62 Q94 56 108 61"/>
+      <circle class="jam-seed" cx="86" cy="76" r="2.2"/>
+      <circle class="jam-seed" cx="112" cy="74" r="2.2"/>
+      <circle class="jam-seed" cx="98" cy="86" r="2.2"/>
+      <circle class="jam-seed" cx="118" cy="88" r="2"/>
+    </g>
   </svg>
 </template>
+
 <template id="dish-iced-tea">
   <svg viewBox="0 0 200 150">
-    <ellipse class="plate" cx="100" cy="134" rx="60" ry="10"/>
-    <g class="layer" data-oops="tea"><ellipse class="tea" cx="100" cy="134" rx="44" ry="7"/></g>
-    <g class="layer" data-oops="ice"><rect class="ice" x="64" y="118" width="18" height="16" rx="3"/><rect class="ice" x="118" y="120" width="16" height="14" rx="3"/></g>
-    <g class="layer" data-step="tea"><path class="tea" d="M70 58 H130 L124 128 H76 Z"/></g>
-    <g class="layer" data-step="ice"><rect class="ice" x="80" y="40" width="20" height="20" rx="4" transform="rotate(-12 90 50)"/><rect class="ice" x="102" y="46" width="20" height="20" rx="4" transform="rotate(14 112 56)"/><rect class="ice" x="88" y="66" width="18" height="18" rx="4"/></g>
-    <g class="layer" data-step="glass"><path class="glass" d="M64 30 H136 L126 130 H74 Z"/></g>
+    <ellipse class="dish-shadow" cx="100" cy="136" rx="64" ry="10"/>
+    <ellipse class="plate" cx="100" cy="130" rx="60" ry="11"/>
+    <g class="layer" data-oops="tea">
+      <ellipse class="tea" cx="100" cy="129" rx="46" ry="8"/>
+      <ellipse class="tea" cx="144" cy="133" rx="10" ry="3"/>
+    </g>
+    <g class="layer" data-oops="ice">
+      <rect class="ice" x="58" y="114" width="20" height="18" rx="4" transform="rotate(-14 68 123)"/>
+      <rect class="ice" x="120" y="115" width="18" height="16" rx="4" transform="rotate(16 129 123)"/>
+      <path class="shine" d="M63 118 L70 117 M125 119 L131 121"/>
+    </g>
+    <g class="layer" data-step="tea">
+      <path class="tea" d="M69 56 H131 L124 126 H76 Z"/>
+      <ellipse class="tea-top" cx="100" cy="56" rx="31" ry="5.5"/>
+    </g>
+    <g class="layer" data-step="ice">
+      <rect class="ice" x="77" y="42" width="21" height="21" rx="5" transform="rotate(-12 87 52)"/>
+      <rect class="ice" x="102" y="46" width="21" height="21" rx="5" transform="rotate(14 112 56)"/>
+      <rect class="ice" x="88" y="68" width="19" height="19" rx="5" transform="rotate(-4 97 77)"/>
+      <path class="shine" d="M82 48 L89 46 M108 52 L115 54 M93 74 L99 74"/>
+    </g>
+    <g class="layer" data-step="glass">
+      <path class="straw" d="M112 52 L130 14"/>
+      <path class="glass" d="M62 28 H138 L127 128 A6 6 0 0 1 121 132 H79 A6 6 0 0 1 73 128 Z"/>
+      <ellipse class="glass-rim" cx="100" cy="28" rx="38" ry="6"/>
+      <path class="shine-tall" d="M74 44 L80 112"/>
+    </g>
   </svg>
 </template>
+
 <template id="dish-orange-juice">
   <svg viewBox="0 0 200 150">
-    <rect class="board-wood" x="10" y="108" width="120" height="22" rx="8"/>
-    <g class="layer" data-until="cut"><circle class="orange" cx="70" cy="80" r="30"/><path class="leaf" d="M70 50 q10 -14 22 -8 q-8 12 -22 8 Z"/></g>
-    <g class="layer" data-step="cut" data-until="squeeze"><path class="orange" d="M22 106 A26 26 0 0 1 74 106 Z"/><path class="pulp" d="M30 106 A18 18 0 0 1 66 106 Z"/><path class="orange" d="M78 106 A26 26 0 0 1 130 106 Z"/><path class="pulp" d="M86 106 A18 18 0 0 1 122 106 Z"/></g>
-    <g class="layer" data-step="squeeze"><path class="peel" d="M24 106 Q34 94 48 104 Q58 92 70 106 Z"/><path class="peel" d="M80 106 Q90 94 104 104 Q114 92 126 106 Z"/></g>
-    <g class="layer" data-step="squeeze" data-until="pour"><path class="juice" d="M56 52 H96 V98 H56 Z"/></g>
-    <g class="layer" data-step="squeeze"><path class="glass" d="M52 44 H100 V102 H52 Z M100 56 q16 0 16 16 q0 16 -16 16"/></g>
-    <g class="layer" data-step="pour"><path class="juice" d="M148 74 H186 L182 128 H152 Z"/></g>
+    <ellipse class="dish-shadow" cx="72" cy="133" rx="64" ry="8"/>
+    <rect class="board-wood" x="8" y="108" width="124" height="22" rx="9"/>
+    <path class="wood-grain" d="M22 119 H84 M98 119 H118"/>
+    <g class="layer" data-until="cut">
+      <circle class="orange" cx="70" cy="78" r="31"/>
+      <path class="leaf" d="M70 47 Q82 32 96 38 Q86 52 70 47 Z"/>
+      <path class="shine" d="M52 64 Q58 54 68 53"/>
+      <circle class="orange-dot" cx="84" cy="76" r="2"/>
+      <circle class="orange-dot" cx="76" cy="90" r="2"/>
+      <circle class="orange-dot" cx="90" cy="86" r="1.8"/>
+    </g>
+    <g class="layer" data-step="cut" data-until="squeeze">
+      <path class="orange" d="M18 108 A27 27 0 0 1 72 108 Z"/>
+      <path class="pulp" d="M25 108 A20 20 0 0 1 65 108 Z"/>
+      <path class="segment-line" d="M45 108 L45 90 M45 108 L32 96 M45 108 L58 96"/>
+      <path class="orange" d="M76 108 A27 27 0 0 1 130 108 Z"/>
+      <path class="pulp" d="M83 108 A20 20 0 0 1 123 108 Z"/>
+      <path class="segment-line" d="M103 108 L103 90 M103 108 L90 96 M103 108 L116 96"/>
+    </g>
+    <g class="layer" data-step="squeeze">
+      <path class="peel" d="M20 108 Q32 94 46 104 Q58 93 70 108 Z"/>
+      <path class="peel" d="M78 108 Q90 94 104 104 Q116 93 128 108 Z"/>
+    </g>
+    <g class="layer" data-step="squeeze" data-until="pour">
+      <path class="juice" d="M54 54 H96 V100 H54 Z"/>
+      <ellipse class="juice-top" cx="75" cy="54" rx="21" ry="4"/>
+    </g>
+    <g class="layer" data-step="squeeze">
+      <path class="glass" d="M50 42 H100 V102 A4 4 0 0 1 96 106 H54 A4 4 0 0 1 50 102 Z M100 54 Q118 54 118 72 Q118 90 100 90"/>
+      <path class="shine-tall" d="M58 54 V92"/>
+    </g>
+    <ellipse class="dish-shadow" cx="167" cy="134" rx="24" ry="5"/>
+    <g class="layer" data-step="pour">
+      <path class="juice" d="M148 74 H186 L182 128 H152 Z"/>
+      <ellipse class="juice-top" cx="167" cy="74" rx="19" ry="4"/>
+      <circle class="orange" cx="184" cy="58" r="10"/>
+      <circle class="pulp" cx="184" cy="58" r="6.5"/>
+    </g>
     <path class="glass" d="M144 58 H190 L184 132 H150 Z"/>
+    <path class="shine-tall" d="M153 68 L156 118"/>
   </svg>
 </template>
+
 <template id="dish-fried-banana">
   <svg viewBox="0 0 200 150">
-    <ellipse class="plate" cx="100" cy="116" rx="86" ry="24"/>
-    <g class="layer" data-until="peel"><path class="banana-peel" d="M40 92 Q100 132 160 72 Q164 64 156 66 Q100 110 44 84 Z"/><path class="stem" d="M156 66 l8 -12"/></g>
-    <g class="layer" data-step="peel" data-until="batter"><path class="banana" d="M46 96 Q100 126 154 82 Q156 76 150 78 Q100 110 50 88 Z"/><path class="banana-peel" d="M150 80 l16 -18 l-4 18 l14 -6 Z"/></g>
-    <g class="layer" data-step="batter" data-until="fry"><path class="batter" d="M42 98 Q100 132 158 82 Q162 72 150 72 Q100 108 48 84 Q38 86 42 98 Z"/></g>
-    <g class="layer" data-step="fry"><path class="fried" d="M42 98 Q100 132 158 82 Q162 72 150 72 Q100 108 48 84 Q38 86 42 98 Z"/><path class="steam" d="M80 64 q-8 -10 0 -20 q8 -10 0 -20 M104 60 q-8 -10 0 -20 q8 -10 0 -20 M128 56 q-8 -10 0 -20 q8 -10 0 -20"/></g>
+    <ellipse class="dish-shadow" cx="100" cy="127" rx="82" ry="13"/>
+    <ellipse class="plate" cx="100" cy="116" rx="84" ry="23"/>
+    <ellipse class="plate-rim" cx="100" cy="114" rx="64" ry="14"/>
+    <g class="layer" data-until="peel">
+      <path class="banana-stem" d="M148 54 L158 38 L166 43 L156 59 Z"/>
+      <path class="banana-peel" d="M40 84 C44 126 116 134 156 62 C159 56 153 50 147 54 C120 90 76 98 48 79 C43 76 39 79 40 84 Z"/>
+      <path class="banana-ridge" d="M52 94 C84 114 126 104 150 64"/>
+      <circle class="banana-tip" cx="43" cy="81" r="4"/>
+      <path class="shine" d="M72 95 C96 98 122 86 138 68"/>
+    </g>
+    <g class="layer" data-step="peel" data-until="batter">
+      <path class="banana-peel" d="M126 92 C142 74 162 72 170 86 C158 96 142 102 128 102 Z"/>
+      <path class="banana" d="M46 88 C52 122 112 126 144 74 C147 68 140 62 134 66 C112 96 76 102 54 84 C49 80 45 83 46 88 Z"/>
+      <path class="banana-peel" d="M120 90 C138 96 154 106 156 122 C138 122 122 114 112 104 Z"/>
+      <path class="banana-peel" d="M132 76 C144 58 158 50 170 54 C164 68 152 80 138 86 Z"/>
+      <path class="shine" d="M68 96 C90 100 112 92 126 78"/>
+    </g>
+    <g class="layer" data-step="batter" data-until="fry">
+      <path class="batter" d="M42 86 C42 96 52 106 60 112 C72 120 88 124 106 120 C122 116 138 108 150 92 C160 80 162 66 152 60 C142 56 134 66 126 74 C112 86 92 92 74 88 C62 86 54 76 46 80 C43 82 42 84 42 86 Z"/>
+      <circle class="batter" cx="62" cy="118" r="5"/>
+      <circle class="batter" cx="136" cy="110" r="4.5"/>
+      <path class="shine" d="M74 96 C98 102 122 92 140 74"/>
+    </g>
+    <g class="layer" data-step="fry">
+      <path class="fried" d="M40 88 C42 100 50 110 62 116 C76 123 94 126 112 121 C128 117 144 106 155 88 C163 75 162 62 151 58 C142 55 134 65 125 74 C110 87 90 92 72 88 C60 85 52 76 44 80 C40 82 39 85 40 88 Z"/>
+      <path class="fried-crisp" d="M64 104 C88 112 118 106 142 80"/>
+      <circle class="fried-dot" cx="78" cy="100" r="3"/>
+      <circle class="fried-dot" cx="106" cy="106" r="3"/>
+      <circle class="fried-dot" cx="132" cy="92" r="2.8"/>
+      <circle class="fried-dot" cx="146" cy="74" r="2.5"/>
+      <path class="steam" d="M76 62 Q68 52 76 42 Q84 32 76 22 M100 58 Q92 48 100 38 Q108 28 100 18 M124 54 Q116 44 124 34 Q132 24 124 14"/>
+    </g>
   </svg>
 </template>
+
 <template id="dish-cake">
   <svg viewBox="0 0 200 150">
-    <g class="layer" data-oops="mix"><path class="steam" d="M150 40 l10 -10 M156 50 l14 -4"/></g>
-    <g class="layer" data-until="bake"><path class="bowl" d="M30 70 H170 Q166 130 100 134 Q34 130 30 70 Z"/></g>
-    <g class="layer" data-step="flour" data-until="mix"><path class="flour" d="M54 72 Q70 46 90 60 Q100 50 108 72 Z"/></g>
-    <g class="layer" data-step="egg" data-until="mix"><ellipse class="egg-white" cx="130" cy="68" rx="20" ry="10"/><circle class="yolk" cx="130" cy="66" r="7"/></g>
-    <g class="layer" data-step="mix" data-until="bake"><path class="batter" d="M40 72 Q100 56 160 72 Z"/><path class="line" d="M70 66 q20 -6 40 0 q20 6 30 0"/></g>
-    <g class="layer" data-step="bake"><ellipse class="plate" cx="100" cy="126" rx="82" ry="16"/><path class="cake" d="M44 120 V78 Q44 66 100 66 Q156 66 156 78 V120 Z"/><path class="icing" d="M44 80 Q44 66 100 66 Q156 66 156 80 Q146 92 136 82 Q124 94 112 82 Q100 94 88 82 Q76 94 64 82 Q54 92 44 80 Z"/><path class="candle" d="M96 40 h8 v26 h-8 Z"/><path class="flame" d="M100 26 q8 8 0 14 q-8 -6 0 -14 Z"/></g>
+    <g class="layer" data-oops="mix">
+      <path class="steam" d="M78 48 Q100 34 122 48 M88 34 Q100 24 112 34"/>
+      <circle class="flour" cx="146" cy="48" r="5"/>
+      <circle class="flour" cx="56" cy="52" r="4"/>
+    </g>
+    <g class="layer" data-until="bake">
+      <ellipse class="dish-shadow" cx="100" cy="134" rx="56" ry="9"/>
+      <path class="bowl" d="M28 68 H172 Q166 132 100 134 Q34 132 28 68 Z"/>
+      <path class="bowl-stripe" d="M38 88 H162"/>
+      <path class="shine" d="M48 104 Q60 116 78 118"/>
+    </g>
+    <g class="layer" data-step="flour" data-until="mix">
+      <path class="flour" d="M48 70 Q66 40 88 56 Q100 44 112 70 Z"/>
+      <circle class="flour" cx="62" cy="40" r="3.5"/>
+      <circle class="flour" cx="98" cy="38" r="3"/>
+    </g>
+    <g class="layer" data-step="egg" data-until="mix">
+      <ellipse class="egg-white" cx="132" cy="66" rx="22" ry="11"/>
+      <circle class="yolk" cx="132" cy="64" r="8"/>
+      <path class="shine" d="M128 60 Q131 58 134 59"/>
+    </g>
+    <g class="layer" data-step="mix" data-until="bake">
+      <path class="batter" d="M38 70 Q100 50 162 70 Z"/>
+      <path class="line" d="M64 64 Q82 57 100 64 Q118 70 134 62"/>
+    </g>
+    <g class="layer" data-step="bake">
+      <ellipse class="dish-shadow" cx="100" cy="134" rx="80" ry="11"/>
+      <ellipse class="plate" cx="100" cy="126" rx="82" ry="16"/>
+      <path class="cake" d="M44 120 V78 Q44 64 100 64 Q156 64 156 78 V120 Z"/>
+      <path class="cake-layer" d="M46 102 H154"/>
+      <path class="icing" d="M44 80 Q44 64 100 64 Q156 64 156 80 Q146 92 136 82 Q124 94 112 82 Q100 94 88 82 Q76 94 64 82 Q54 92 44 80 Z"/>
+      <circle class="sprinkle-red" cx="68" cy="74" r="2.8"/>
+      <circle class="sprinkle-yellow" cx="88" cy="72" r="2.8"/>
+      <circle class="sprinkle-green" cx="114" cy="72" r="2.8"/>
+      <circle class="sprinkle-blue" cx="134" cy="75" r="2.8"/>
+      <rect class="candle" x="95" y="38" width="10" height="28" rx="3"/>
+      <path class="candle-stripe" d="M96 47 L104 43 M96 56 L104 52"/>
+      <path class="flame" d="M100 20 Q110 30 100 38 Q90 30 100 20 Z"/>
+    </g>
   </svg>
 </template>
 
