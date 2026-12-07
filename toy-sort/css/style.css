@@ -1,15 +1,33 @@
-/* Sortir Mainan: one big toy in the middle, the baskets along the bottom nearest the hands,
-   each with its rule badge on top. Top bar, level strip, actions and toast come from
-   shared/kids/kids.css. Art here is a placeholder for the design pass. */
+/* Sortir Mainan — Warm Storybook Flat (Direction A, epic #27).
+   One big toy rests on a wooden tray inside a cozy playroom; woven baskets sit along the
+   bottom shelf with crisp rule badges on top. Shared tokens & header come from kids.css. */
 
 :root {
-  --toy: clamp(140px, min(52vw, 30vh), 240px);
-  --basket: clamp(96px, min(28vw, 15vh), 150px);
+  --toy: clamp(148px, min(48vw, 29vh), 232px);
+  --basket: clamp(98px, min(28vw, 16vh), 152px);
+  --cream: #fff4dc;
+  --wood: #d99b56;
+  --wood-deep: #c98245;
+  --terracotta: #d45d43;
+  --warm-orange: #f29b4b;
+  --sky-glass: #cbe6f7;
+  --toy-default: #f29b4b;
 }
 
-.app { height: 100vh; height: 100dvh; }
+.app {
+  height: 100vh;
+  height: 100dvh;
+  gap: 8px;
+}
 
-.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ---- playroom stage ------------------------------------------------------------------ */
 
 .board {
   flex: 1;
@@ -18,43 +36,144 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding-bottom: 10px;
+  gap: 10px;
+  padding-bottom: 4px;
 }
 
 .stage {
+  position: relative;
   flex: 1;
   min-height: 0;
   width: 100%;
+  max-width: 780px;
   display: grid;
   place-items: center;
+  border-radius: 26px;
+  border: 3px solid var(--ink);
+  background: var(--cream) url("../assets/playroom.webp") center 72% / cover no-repeat;
+  box-shadow: 0 6px 0 rgba(34, 50, 75, 0.16);
+  overflow: hidden;
 }
 
 .toy-spot {
+  position: relative;
   width: var(--toy);
   height: var(--toy);
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 55%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 252, 245, 0.94) 50%, rgba(255, 252, 245, 0.55) 68%, rgba(255, 252, 245, 0) 80%);
 }
 
-/* ---- toys ------------------------------------------------------------------------- */
+/* Wooden display tray sitting directly beneath the toy */
+.toy-spot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -14%;
+  width: 112%;
+  height: 26%;
+  transform: translateX(-50%);
+  background: url("../assets/tray.svg") center / contain no-repeat;
+  pointer-events: none;
+  z-index: 0;
+}
 
-.toy { width: 100%; height: 100%; display: grid; place-items: center; }
-.toy svg { width: 82%; height: 82%; overflow: visible; }
-.toy[data-size="small"] svg { width: 46%; height: 46%; }
+.toy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.toy svg {
+  width: 82%;
+  height: 82%;
+  overflow: visible;
+  filter: drop-shadow(0 5px 0 rgba(34, 50, 75, 0.14));
+}
+
+.toy[data-size="small"] svg {
+  width: 48%;
+  height: 48%;
+}
+
 .toy.is-new { animation: pop 0.45s ease; }
 .toy.is-bounced { animation: wobble 0.4s ease; }
 
-.paint { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; fill: #cccccc; }
-.line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+/* ---- toy SVG art tokens (uniform 3.5 stroke weight, 45° top-left highlight) ---------- */
+
+.paint {
+  fill: var(--toy-default);
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line-thin {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.inner-line {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.42;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.shine {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.62;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.shade {
+  fill: var(--ink);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
+.ground {
+  fill: var(--ink);
+  fill-opacity: 0.14;
+}
+
 .eye { fill: var(--ink); }
-.skin { fill: #f4d3b4; stroke: var(--ink); stroke-width: 3; }
-.glass { fill: #cfe8f6; stroke: var(--ink); stroke-width: 2; }
-.wheel { fill: var(--ink); }
-.sail { fill: #ffffff; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
-.beak { fill: #f29f05; stroke: var(--ink); stroke-width: 2; }
+.catchlight { fill: #ffffff; }
+.cheek { fill: #f28482; fill-opacity: 0.55; }
+.nose { fill: #e06d70; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.skin { fill: #f7d3b0; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+.hair { fill: #8c5234; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+.shoe { fill: var(--ink); }
+.glass { fill: var(--sky-glass); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.wheel { fill: var(--ink); stroke: var(--ink); stroke-width: 2; }
+.hub { fill: var(--cream); }
+.sail { fill: var(--ceramic); stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+.sail-soft { fill: var(--cream); stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+.wood-stroke { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.accent-cream { fill: var(--cream); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.accent-warm { fill: var(--warm-orange); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.beak { fill: var(--warm-orange); stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+.ear-inner { fill: #f5b7b1; }
+.tail { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
 
 [data-color="red"] .paint { fill: url(#pat-red); }
 [data-color="yellow"] .paint { fill: url(#pat-yellow); }
@@ -67,91 +186,267 @@
 [data-shape="square"] .shape-square,
 [data-shape="triangle"] .shape-triangle { display: inline; }
 
-/* ---- baskets and badges ---------------------------------------------------------------- */
+/* ---- progress & listen bar ----------------------------------------------------------- */
 
-.progress { display: flex; gap: 8px; }
-.progress-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(34, 50, 75, 0.15); }
-.progress-dot.is-done { background: var(--go); }
+.board-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ceramic);
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 rgba(34, 50, 75, 0.14);
+}
+
+.progress-dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--table);
+  border: 2.5px solid var(--ink);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.progress-dot.is-done {
+  background: var(--go);
+  border-color: var(--ink);
+  transform: scale(1.12);
+}
+
+/* Inner bright dot makes completed progress clear in grayscale */
+.progress-dot.is-done::after {
+  content: "";
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 50%;
+  background: var(--ceramic);
+}
+
+#btnListen {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2.5px solid var(--ink);
+  background: var(--ceramic);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+#btnListen:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.listen-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+/* ---- baskets dock & woven baskets ---------------------------------------------------- */
 
 .baskets {
+  position: relative;
   display: flex;
   justify-content: center;
-  gap: clamp(10px, 4vw, 32px);
+  gap: clamp(10px, 3.6vw, 28px);
   margin: 0 -16px;
   padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
   background: var(--shelf);
+  border-top: 3px solid var(--ink);
   border-radius: 28px 28px 0 0;
+  box-shadow: inset 0 5px 0 rgba(255, 255, 255, 0.45);
 }
 
 .basket {
   position: relative;
   width: var(--basket);
+  min-width: 88px;
+  min-height: 108px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
-  padding: 8px 6px 10px;
-  border: 0;
-  border-radius: 20px;
+  padding: 10px 8px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
   background: var(--ceramic);
-  box-shadow: 0 4px 0 rgba(34, 50, 75, 0.15);
+  box-shadow: 0 5px 0 var(--ink);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
-.basket:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(34, 50, 75, 0.15); }
-.basket.is-wrong { animation: shake 0.45s ease; }
-.basket.is-right { animation: pop 0.45s ease; }
-.basket.is-hinted { animation: beckon 1.1s ease-in-out infinite; box-shadow: 0 4px 0 rgba(34, 50, 75, 0.15), 0 0 0 4px var(--ink); }
 
-/* The basket body: a woven trapezoid. */
-.basket-body {
-  width: 82%;
-  height: calc(var(--basket) * 0.42);
-  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
-  background:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 3px, transparent 3px 12px),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 3px, transparent 3px 12px),
-    #c98d4f;
+.basket:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--ink);
 }
+
+/* Non-color + high-contrast feedback states */
+.basket.is-wrong {
+  animation: shake 0.45s ease;
+  outline: 4px dashed var(--terracotta);
+  outline-offset: 2px;
+}
+
+.basket.is-right {
+  animation: pop 0.45s ease;
+  box-shadow: 0 5px 0 var(--ink), 0 0 0 3px var(--ceramic), 0 0 0 7px var(--go);
+}
+
+/* Checkmark medallion on right answer (grayscale-safe) */
+.basket.is-right::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--go) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5 L10.2 16.8 L18.5 7.5' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+  box-shadow: 0 2px 0 var(--ink);
+  z-index: 3;
+}
+
+/* Hint state: double high-contrast dashed ring + bouncing pointer chevron */
+.basket.is-hinted {
+  animation: beckon 1.1s ease-in-out infinite;
+  outline: 4px dashed var(--ink);
+  outline-offset: 4px;
+  box-shadow: 0 5px 0 var(--ink), 0 0 0 4px var(--ceramic);
+}
+
+.basket.is-hinted::after {
+  content: "";
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 9.5 L12 15 L17 9.5' fill='none' stroke='%2322324b' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+  box-shadow: 0 2px 0 var(--ink);
+  z-index: 3;
+}
+
+/* Hand-written storybook woven basket */
+.basket-body {
+  width: 92%;
+  height: calc(var(--basket) * 0.46);
+  background: url("../assets/basket.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* ---- rule badges --------------------------------------------------------------------- */
 
 .badge {
   min-height: calc(var(--basket) * 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
 }
+
 .badge-part {
   width: calc(var(--basket) * 0.38);
   height: calc(var(--basket) * 0.38);
   display: grid;
   place-items: center;
 }
-.badge-part svg { width: 100%; height: 100%; }
-.badge-part.toy svg { width: 100%; height: 100%; }
-.badge-and { font-weight: 800; font-size: 1.2rem; }
-.badge .outline { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+
+.badge-part svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.badge-part.toy svg {
+  width: 100%;
+  height: 100%;
+  filter: none;
+}
+
+.badge-and {
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.badge .outline {
+  fill: var(--table);
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
 .badge .size-big,
 .badge .size-small { display: none; }
-.badge [data-size="big"] .size-big,
-.badge [data-size="small"] .size-small { display: inline; fill: var(--ink); }
-.badge .dot { fill: var(--ink); }
-/* Two conditions: the badge gets a little smaller so both fit. */
-.badge.is-and .badge-part { width: calc(var(--basket) * 0.32); height: calc(var(--basket) * 0.32); }
 
-/* A hidden rule shows a question mark until it's found. */
+.badge [data-size="big"] .size-big,
+.badge [data-size="small"] .size-small { display: inline; }
+
+.badge .size-solid {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.badge .size-ref {
+  fill: var(--table);
+  stroke: var(--ink);
+  stroke-opacity: 0.45;
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+
+.badge .else-ring {
+  fill: var(--cream);
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+
+.badge .dot { fill: var(--ink); }
+
+/* Two conditions: badges scale slightly so both fit comfortably */
+.badge.is-and .badge-part {
+  width: calc(var(--basket) * 0.31);
+  height: calc(var(--basket) * 0.31);
+}
+
+/* Hidden rule medallion (crisp hand-drawn SVG question mark, no font dependency) */
 .badge.is-secret .badge-part,
 .badge.is-secret .badge-and { display: none; }
+
 .badge.is-secret::before {
-  content: "?";
-  display: grid;
-  place-items: center;
+  content: "";
+  display: block;
   width: calc(var(--basket) * 0.42);
   height: calc(var(--basket) * 0.42);
   border-radius: 50%;
   border: 3px dashed var(--ink);
-  font-size: 1.6rem;
-  font-weight: 800;
+  background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M14.5 14.5 C14.5 10.5 17.5 8.5 20.5 8.5 C23.8 8.5 26 10.7 26 13.5 C26 16.2 24 17.6 21.8 19 C20.4 19.9 19.8 20.8 19.8 22.8' fill='none' stroke='%2322324b' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='19.8' cy='29.5' r='2.6' fill='%2322324b'/%3E%3C/svg%3E") center / 82% 82% no-repeat;
 }
-.badge.is-revealed { animation: pop 0.5s ease 2; }
+
+.badge.is-revealed {
+  animation: pop 0.5s ease 2;
+}
 
 @keyframes shake {
   20% { transform: rotate(-6deg); }
@@ -159,24 +454,72 @@
   60% { transform: rotate(-4deg); }
   80% { transform: rotate(2deg); }
 }
-@keyframes beckon { 50% { transform: translateY(-8px); } }
 
-.flying { position: fixed; pointer-events: none; z-index: 20; }
+@keyframes beckon {
+  50% { transform: translateY(-7px); }
+}
 
-/* Short landscape: progress and Listen move beside the toy, and the baskets lay their badge
-   beside the basket so they stay at least 64px tall. */
+.flying {
+  position: fixed;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* ---- reduced motion ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .basket.is-hinted {
+    animation: none;
+    transform: none;
+    outline-width: 5px;
+  }
+  .basket.is-wrong,
+  .basket.is-right,
+  .toy.is-new,
+  .toy.is-bounced,
+  .badge.is-revealed {
+    animation: none;
+  }
+}
+
+/* ---- short landscape ----------------------------------------------------------------- */
+
 @media (orientation: landscape) and (max-height: 520px) {
-  :root { --toy: clamp(90px, 36vh, 160px); --basket: 72px; }
+  :root {
+    --toy: clamp(92px, 34vh, 152px);
+    --basket: 72px;
+  }
   .app { gap: 4px; }
   .steps { padding-block: 4px; }
-  .board { flex-direction: row; gap: 24px; padding-bottom: 6px; }
-  .stage { flex: 0 0 auto; width: auto; }
-  .board .progress { order: 1; flex-direction: column; }
-  .board .actions { order: 2; }
-  .baskets { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
-  .basket { width: auto; min-height: var(--basket); flex-direction: row; gap: 8px; padding: 6px 12px; }
+  .board {
+    flex-direction: row;
+    gap: 16px;
+    padding-bottom: 4px;
+  }
+  .stage {
+    flex: 1;
+    height: 100%;
+    max-width: 440px;
+  }
+  .board-bar {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .baskets {
+    padding-top: 8px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .basket {
+    width: auto;
+    min-width: 112px;
+    min-height: var(--basket);
+    flex-direction: row;
+    gap: 8px;
+    padding: 6px 12px;
+  }
   .badge { min-height: 0; }
-  .badge-part, .badge.is-and .badge-part { width: 44px; height: 44px; }
-  .badge.is-secret::before { width: 44px; height: 44px; }
+  .badge-part,
+  .badge.is-and .badge-part { width: 42px; height: 42px; }
+  .badge.is-secret::before { width: 42px; height: 42px; }
   .basket-body { width: 64px; height: 48px; }
 }
