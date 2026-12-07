@@ -142,10 +142,11 @@ just without the offline cache.
 
 ## Phone back button
 
-On phones and tablets (`(hover: none) and (pointer: coarse)`), every page also
+On phones and tablets (`(pointer: coarse)`), every page also
 loads `shared/back-guard.js`, so the back button and back swipe stay on the
 page: leaving takes the page's own links, such as "← Semua Game". A browser
-can't truly disable back, so after the first tap the page keeps one extra
+can't truly disable back, so after the first real tap (a scroll doesn't count:
+Chrome would skip an entry pushed without one) the page keeps one extra
 history entry on top; when back steps off it, `history.forward()` steps
 straight back on. The page's own `popstate`/`hashchange` listeners never see
 either step, and the URL and state the page set on that entry (Freecell's

@@ -6,17 +6,25 @@
 (function (root) {
   "use strict";
 
-  // Chrome's back button skips history entries pushed without a user gesture, so the guard
-  // entry is pushed from the first tap or key press, not on load. Stepping back with
-  // forward() adds no entries, so it needs no gesture.
+  // Chrome's back button and back swipe skip every entry of a page that pushed an entry
+  // without a user activation, so the guard entry is pushed from the first tap or key press,
+  // not on load. Stepping back with forward() adds no entries, so it needs no activation.
   const ARM_EVENTS = ["pointerup", "touchend", "keydown"];
   // If forward() goes nowhere (no entry ahead), stop waiting for its popstate.
   const RETURN_TIMEOUT_MS = 1000;
   // The hashchange that follows a popstate fires right after it, in the same traversal.
   const HASH_SETTLE_MS = 100;
 
-  // Phones and tablets only: a desktop browser's back button keeps working.
-  const isTouchDevice = (win) => win.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  // Phones and tablets only: a desktop browser's back button keeps working. No hover test:
+  // phones with a stylus (Galaxy S Pen) report hover, and they need the guard too.
+  const isTouchDevice = (win) => win.matchMedia("(pointer: coarse)").matches;
+
+  // The touchend that ends a scroll or a long press fires an arm event but carries no
+  // activation, and a push from it would make Chrome skip the page on back.
+  function hasActivation(win) {
+    const activation = win.navigator && win.navigator.userActivation;
+    return !activation || activation.isActive;
+  }
 
   function install(win) {
     const history = win.history;
@@ -31,7 +39,7 @@
     history.scrollRestoration = "manual";
 
     function arm() {
-      if (armed) return;
+      if (armed || !hasActivation(win)) return;
       armed = true;
       ARM_EVENTS.forEach((type) => win.removeEventListener(type, arm, true));
       // No URL argument: the entry keeps the current URL, and file:// pages don't throw.

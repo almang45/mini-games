@@ -92,6 +92,18 @@ function pageListeners(win) {
   }
 
   {
+    const win = fakeWindow("https://x/game/");
+    const activation = { isActive: false };
+    win.navigator = { userActivation: activation };
+    install(win);
+    win.tap();
+    ok("a touch with no activation (a scroll) pushes nothing", win.history.length === 1);
+    activation.isActive = true;
+    win.tap();
+    ok("the next real tap pushes the guard entry", win.history.length === 2);
+  }
+
+  {
     const win = fakeWindow("https://x/ludo/");
     install(win);
     const seen = pageListeners(win);
