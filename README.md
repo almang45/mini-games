@@ -53,6 +53,7 @@ to, both here and in `index.html`.
 | **[Jejak Huruf dan Angka](tracing/)** | Tracing game — follow A to Z, a to z and 0 to 9 stroke by stroke in the order they are taught, with a word for every letter and a count for every number. |
 | **[Lanjutkan Pola](patterns/)** | Pattern game — thread the bead that comes next onto a string, twelve levels from AB to ABAC in colors and shapes, read aloud in Indonesian or English. |
 | **[Tombol Ajaib](magic-buttons/)** | Cause-and-effect toy — big buttons switch the light, door, rain, chicken, flower and cat in a garden; free play, guess the shuffled button, or find a two- or three-step chain. |
+| **[Robot Menari](robot-dance/)** | Move-sequence toy — build a dance from four moves, each with its own note; copy a teacher robot, then wrap the moves in a repeat block for dances that go round again. |
 | **[Kereta Warna](color-train/)** | Sequence toy — copy a sample train car by car, then rebuild one from memory after it rolls into a tunnel; ten levels, with cargo and a pattern per color so it plays in grayscale. |
 
 Five games play the rules of well-known commercial games under generic
