@@ -335,6 +335,9 @@
 .juice-top { fill: #ffc847; }
 .banana, .banana-peel { fill: var(--toy-yellow); stroke: var(--ink); stroke-width: var(--dish-stroke); stroke-linejoin: round; }
 .banana { fill: var(--wall-cream); }
+.banana-stem { fill: var(--wood-honey); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.banana-tip { fill: var(--wood-honey); stroke: var(--ink); stroke-width: 2; }
+.banana-ridge { fill: none; stroke: #d9a014; stroke-width: 2.8; stroke-linecap: round; }
 .stem, .line { fill: none; stroke: var(--ink); stroke-width: var(--dish-stroke); stroke-linecap: round; }
 .batter { fill: #f6e7c1; stroke: var(--ink); stroke-width: var(--dish-stroke); stroke-linejoin: round; }
 .fried { fill: #d98b1f; stroke: var(--ink); stroke-width: var(--dish-stroke); stroke-linejoin: round; }
