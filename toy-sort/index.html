@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Sortir Mainan</title>
+<link rel="icon" href="favicon.svg">
+<link rel="manifest" href="../manifest.webmanifest">
+<script src="../shared/register-sw.js" defer></script>
+<link rel="stylesheet" href="../shared/kids/kids.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- One pattern per color: the color plus its own texture, so toys and color badges read in
+     grayscale. Toys and badges paint their .paint parts with these through the stylesheet. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="pat-red" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#e2232b"/><rect width="4" height="12" fill="#ffffff" opacity="0.4"/>
+    </pattern>
+    <pattern id="pat-yellow" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#ffd200"/><circle cx="6" cy="6" r="2.4" fill="#22324b" opacity="0.35"/>
+    </pattern>
+    <pattern id="pat-blue" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#1c5cc8"/><rect width="12" height="4" fill="#ffffff" opacity="0.4"/>
+    </pattern>
+    <pattern id="pat-green" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="12" height="12" fill="#1a9e4c"/><rect width="4" height="12" fill="#ffffff" opacity="0.4"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <a class="back-link" href="../index.html" data-i18n="back">← Semua Game</a>
+    <h1 data-i18n="title">Sortir Mainan</h1>
+    <div class="toggles">
+      <div class="lang" role="group" data-i18n-label="language">
+        <button type="button" class="lang-btn" data-lang="id" aria-pressed="true">ID</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" data-i18n-label="sound">
+        <span aria-hidden="true" id="soundIcon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="steps" id="levels" data-i18n-label="levels"></nav>
+
+  <main class="board">
+    <div class="stage" id="stage">
+      <div class="toy-spot" id="toySpot" role="img"></div>
+    </div>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div class="actions">
+      <button type="button" class="action" id="btnListen">
+        <span aria-hidden="true">🔈</span> <span data-i18n="listen">Dengar</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Baskets are drawn by app.js: a .basket button holding a .badge (the rule) built from the
+       badge templates below. A hidden rule is .badge.is-secret until it's revealed. -->
+  <div class="baskets" id="baskets" role="group" data-i18n-label="baskets"></div>
+</div>
+
+<!-- Toy art, one template per kind, drawn in a 100x100 box. Parts with class "paint" take the
+     toy's color pattern; .toy[data-size="small"] is drawn smaller. -->
+<template id="toy-ball">
+  <svg viewBox="0 0 100 100"><circle class="paint" cx="50" cy="52" r="36"/><path class="line" d="M18 40 Q50 62 82 40 M50 16 Q36 52 50 88"/></svg>
+</template>
+<template id="toy-block">
+  <svg viewBox="0 0 100 100">
+    <circle class="paint shape-round" cx="50" cy="52" r="36"/>
+    <rect class="paint shape-square" x="16" y="18" width="68" height="68" rx="6"/>
+    <path class="paint shape-triangle" d="M50 12 L88 84 H12 Z"/>
+  </svg>
+</template>
+<template id="toy-doll">
+  <svg viewBox="0 0 100 100"><path class="paint" d="M50 38 L78 90 H22 Z"/><circle class="skin" cx="50" cy="28" r="16"/><path class="line" d="M38 22 Q50 8 62 22"/><circle class="eye" cx="44" cy="28" r="2"/><circle class="eye" cx="56" cy="28" r="2"/></svg>
+</template>
+<template id="toy-car">
+  <svg viewBox="0 0 100 100"><path class="paint" d="M10 64 V48 H28 L38 32 H66 L76 48 H90 V64 Z"/><path class="glass" d="M42 36 H62 L70 48 H34 Z"/><circle class="wheel" cx="30" cy="68" r="10"/><circle class="wheel" cx="72" cy="68" r="10"/></svg>
+</template>
+<template id="toy-boat">
+  <svg viewBox="0 0 100 100"><path class="sail" d="M52 12 V58 H84 Z"/><path class="line" d="M50 10 V62"/><path class="paint" d="M10 62 H90 L76 84 H24 Z"/></svg>
+</template>
+<template id="toy-plane">
+  <svg viewBox="0 0 100 100"><path class="paint" d="M14 50 Q14 40 26 40 H80 L92 50 L80 60 H26 Q14 60 14 50 Z"/><path class="paint" d="M44 42 L30 14 H42 L62 42 Z M44 58 L30 86 H42 L62 58 Z"/><path class="paint" d="M20 42 L12 26 H20 L30 42 Z"/></svg>
+</template>
+<template id="toy-cat">
+  <svg viewBox="0 0 100 100"><path class="paint" d="M30 88 Q18 60 40 50 H64 Q84 60 74 88 Z"/><circle class="paint" cx="52" cy="36" r="20"/><path class="paint" d="M36 26 L34 8 L48 18 Z M68 26 L70 8 L56 18 Z"/><circle class="eye" cx="45" cy="34" r="2.5"/><circle class="eye" cx="59" cy="34" r="2.5"/><path class="line" d="M74 80 Q94 76 86 58"/></svg>
+</template>
+<template id="toy-fish">
+  <svg viewBox="0 0 100 100"><path class="paint" d="M70 50 L94 30 V70 Z"/><ellipse class="paint" cx="44" cy="50" rx="34" ry="22"/><circle class="eye" cx="26" cy="44" r="3"/><path class="line" d="M50 34 Q58 50 50 66"/></svg>
+</template>
+<template id="toy-duck">
+  <svg viewBox="0 0 100 100"><path class="paint" d="M14 60 Q16 86 50 86 Q86 86 86 58 Q70 66 56 56 Z"/><circle class="paint" cx="64" cy="36" r="18"/><path class="beak" d="M80 34 L96 40 L80 44 Z"/><circle class="eye" cx="68" cy="32" r="2.5"/></svg>
+</template>
+
+<template id="badge-color">
+  <svg viewBox="0 0 40 40"><rect class="paint" x="4" y="4" width="32" height="32" rx="8"/></svg>
+</template>
+<template id="badge-shape">
+  <svg viewBox="0 0 40 40">
+    <circle class="outline shape-round" cx="20" cy="20" r="15"/>
+    <rect class="outline shape-square" x="6" y="6" width="28" height="28" rx="3"/>
+    <path class="outline shape-triangle" d="M20 4 L36 34 H4 Z"/>
+  </svg>
+</template>
+<template id="badge-size">
+  <svg viewBox="0 0 40 40"><rect class="outline size-big" x="3" y="3" width="34" height="34" rx="6"/><rect class="outline size-small" x="13" y="13" width="14" height="14" rx="3"/></svg>
+</template>
+<template id="badge-else">
+  <svg viewBox="0 0 40 40"><circle class="dot" cx="9" cy="20" r="4"/><circle class="dot" cx="20" cy="20" r="4"/><circle class="dot" cx="31" cy="20" r="4"/></svg>
+</template>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../shared/kids/kids.js"></script>
+<script src="../color-fusion/js/mix.js"></script>
+<script src="../shared/kids/random.js"></script>
+<script src="js/sort.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

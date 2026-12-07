@@ -57,6 +57,7 @@ to, both here and in `index.html`.
 | **[Resep Kue](recipe/)** | Step-order toy — cook five simple recipes by tapping the steps in order, from a dotted picture recipe or on your own, where more than one order can be right. |
 | **[Antar Pulang](go-home/)** | First coding toy — arrows bring a chick home: one arrow at a time, then a program run step by step, then finding the wrong arrow; twelve levels on 3x3 and 4x4 grids. |
 | **[Kereta Warna](color-train/)** | Sequence toy — copy a sample train car by car, then rebuild one from memory after it rolls into a tunnel; ten levels, with cargo and a pattern per color so it plays in grayscale. |
+| **[Sortir Mainan](toy-sort/)** | Sorting toy — put each toy in the basket that fits its picture, from animals and vehicles to color AND shape, and two levels where the rule is a secret to find. |
 
 Five games play the rules of well-known commercial games under generic
 names, and reuse none of their names, card text or artwork:
