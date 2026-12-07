@@ -42,17 +42,34 @@ shared with the other Kids games.
 
 ## Art
 
-Toys, badges and baskets are placeholders for the design pass (`design/toy-sort`). Each toy is
-a `#toy-<kind>` template drawn in a 100×100 box; parts with class `paint` take the color
-pattern from `.toy[data-color]`, a block shows one of its three shapes through
-`[data-shape]`, and `.toy[data-size="small"]` is drawn smaller.
+Visual direction: **Warm Storybook Flat** (Direction A, chosen for epic #27) — rounded storybook
+silhouettes, uniform `--ink` (`#22324b`) outlines, top-left 45° lighting, and color+texture
+patterns so every toy, badge, and state reads cleanly in grayscale.
+
+- `assets/playroom.webp` (1024×576, cozy playroom backdrop) — AI-generated (Antigravity
+  generate_image), 2026-12-07. Prompt: *"16:9 landscape illustration of a cozy preschool playroom
+  interior backdrop in Warm Storybook Flat children's picture-book illustration style: soft rounded
+  shapes, clean uniform deep-navy outlines (#22324b), flat color fills with gentle top-left
+  45-degree lighting, warm cream plaster walls (#fff4dc), honey-wood wainscoting and wooden floor
+  planks (#d99b56, #c98245), arched sky-blue window (#b8dff8) with small fluffy white cloud on
+  upper-left, terracotta potted plant (#d45d43) on the right, pastel bunting pennants near top
+  corners, calm uncluttered center with a light-sage oval rug; no toys, baskets, characters, text,
+  or UI."*
+- `assets/basket.svg`, `assets/tray.svg`, `favicon.svg`, the 9 `#toy-*` templates (100×100 grid),
+  the 4 `#badge-*` templates (48×48 grid), and the speaker glyph — hand-written SVGs styled via
+  `css/style.css`. Parts with class `paint` take the color+texture pattern from `.toy[data-color]`,
+  a block shows one of its three shapes through `[data-shape]`, and `.toy[data-size="small"]` is
+  scaled down.
 
 ## Project layout
 
 ```
-index.html            page shell: top bar, level strip, toy spot, baskets, art templates
-css/style.css         game styling (the shared look is ../shared/kids/kids.css)
-favicon.svg           a ball and a block over a basket
+index.html            page shell: top bar, level strip, playroom stage, baskets, SVG art templates
+css/style.css         game styling and state cues (the shared look is ../shared/kids/kids.css)
+assets/playroom.webp  cozy playroom stage backdrop (16:9)
+assets/basket.svg     hand-written woven toy basket
+assets/tray.svg       hand-written wooden display tray
+favicon.svg           ball, blocks, and woven basket icon
 js/sort.js            pure rules: toys, levels, baskets, dealing a round, checking a basket (no DOM)
 js/app.js             controller: rendering, the toy flight, hints, reveals, speech, saving
 js/test/sort.test.js  plain Node test script
