@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Jumping robot figure -->
+  <circle cx="32" cy="14" r="6.5" fill="#ffffff"/>
+  <rect x="24" y="23" width="16" height="15" rx="5.5" fill="#ffffff"/>
+  <path d="M25 27 L13 18 M39 27 L51 18" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M27 37 L18 46 M37 37 L46 46" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <!-- Upward bounce spring arcs underneath -->
+  <path d="M20 55 Q32 48 44 55" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M32 54 V46" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="3" stroke-linecap="round"/>
+</svg>

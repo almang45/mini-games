@@ -30,7 +30,10 @@
 
   <nav class="modes" role="tablist" data-i18n-label="modes">
     <button type="button" role="tab" class="mode" data-mode="copy" aria-selected="true" aria-controls="board">
-      <span aria-hidden="true">👁️</span> <span data-i18n="modeCopy">Tiru</span>
+      <span aria-hidden="true" class="ui-icon">
+        <svg viewBox="0 0 24 24"><path d="M2.5 12 C5.2 7.2 8.6 5.2 12 5.2 C15.4 5.2 18.8 7.2 21.5 12 C18.8 16.8 15.4 18.8 12 18.8 C8.6 18.8 5.2 16.8 2.5 12 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
+      </span>
+      <span data-i18n="modeCopy">Tiru</span>
     </button>
     <button type="button" role="tab" class="mode" data-mode="remember" aria-selected="false" aria-controls="board">
       <span aria-hidden="true" class="mode-lock">🔒</span> <span data-i18n="modeRemember">Ingat</span>
@@ -43,21 +46,52 @@
     <!-- Cars are drawn by app.js as .car[data-color][data-cargo] with --car set; their body,
          wheels, per-color pattern and cargo shape all come from the stylesheet. The engine is
          cloned from #locoArt into both trains. -->
-    <div class="yard" id="yard">
-      <div class="train" id="target" role="img"></div>
-      <div class="tunnel" aria-hidden="true"><span class="tunnel-mouth"></span></div>
+    <div class="scene-frame">
+      <img class="scene-bg" src="assets/backdrop.webp" alt="" aria-hidden="true">
+      <div class="tracks">
+        <div class="track-row track-row--sample">
+          <div class="yard" id="yard">
+            <div class="train" id="target" role="img"></div>
+            <div class="tunnel" aria-hidden="true">
+              <span class="tunnel-mouth">
+                <svg class="tunnel-svg" viewBox="0 0 116 96" preserveAspectRatio="xMaxYMax meet">
+                  <path d="M8 96 V46 C8 16 32 4 64 4 H116 V96 Z" fill="#88bf68" stroke="#22324b" stroke-width="3.5" stroke-linejoin="round"/>
+                  <path d="M24 24 C36 14 54 10 74 10" fill="none" stroke="#b5dc99" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M16 96 V52 C16 26 36 12 62 12 C88 12 108 26 108 52 V96 Z" fill="#d9cab8" stroke="#22324b" stroke-width="3.5" stroke-linejoin="round"/>
+                  <path d="M28 96 V54 C28 34 43 23 62 23 C81 23 96 34 96 54 V96 Z" fill="#22324b"/>
+                  <path d="M36 96 V56 C36 41 47 32 62 32 C77 32 88 41 88 56 V96 Z" fill="#182436"/>
+                  <path d="M54 13 L56 24 H68 L70 13 Z" fill="#d45d43" stroke="#22324b" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M36 18 L41 27 M88 18 L83 27 M20 38 L30 41 M104 38 L94 41 M16 62 H28 M96 62 H108 M16 80 H28 M96 80 H108" stroke="#22324b" stroke-width="2.6" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+          <div class="rail" aria-hidden="true"></div>
+        </div>
+
+        <div class="track-row track-row--build">
+          <div class="train train--build" id="build" role="img"></div>
+          <div class="rail" aria-hidden="true"></div>
+        </div>
+      </div>
     </div>
-    <div class="rail" aria-hidden="true"></div>
-    <div class="train train--build" id="build" role="img"></div>
-    <div class="rail" aria-hidden="true"></div>
-    <div class="rounds" id="rounds" aria-hidden="true"></div>
-    <div class="actions">
-      <button type="button" class="action" id="btnListen">
-        <span aria-hidden="true">🔈</span> <span data-i18n="listen">Dengar</span>
-      </button>
-      <button type="button" class="action" id="btnPeek" hidden>
-        <span aria-hidden="true">👀</span> <span data-i18n="peek">Intip</span>
-      </button>
+
+    <div class="board-footer">
+      <div class="rounds" id="rounds" aria-hidden="true"></div>
+      <div class="actions">
+        <button type="button" class="action" id="btnListen">
+          <span aria-hidden="true" class="ui-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 9.5 H8 L13.5 5 V19 L8 14.5 H4 C3.2 14.5 2.5 13.8 2.5 13 V11 C2.5 10.2 3.2 9.5 4 9.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16.8 9 C18 10.4 18 13.6 16.8 15 M19.5 6.5 C21.8 9.4 21.8 14.6 19.5 17.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </span>
+          <span data-i18n="listen">Dengar</span>
+        </button>
+        <button type="button" class="action action--peek" id="btnPeek" hidden>
+          <span aria-hidden="true" class="ui-icon">
+            <svg viewBox="0 0 24 24"><ellipse cx="7.5" cy="12" rx="4.5" ry="6" fill="#ffffff" stroke="currentColor" stroke-width="2.2"/><ellipse cx="16.5" cy="12" rx="4.5" ry="6" fill="#ffffff" stroke="currentColor" stroke-width="2.2"/><circle cx="8.6" cy="12" r="2.2" fill="currentColor"/><circle cx="17.6" cy="12" r="2.2" fill="currentColor"/></svg>
+          </span>
+          <span data-i18n="peek">Intip</span>
+        </button>
+      </div>
     </div>
   </main>
 
@@ -66,15 +100,27 @@
 
 <template id="locoArt">
   <div class="loco" aria-hidden="true">
-    <svg viewBox="0 0 80 60">
-      <rect class="loco-cab" x="40" y="6" width="34" height="38" rx="4"/>
-      <rect class="loco-window" x="47" y="12" width="20" height="14" rx="2"/>
-      <rect class="loco-boiler" x="6" y="22" width="40" height="22" rx="8"/>
-      <rect class="loco-chimney" x="12" y="8" width="10" height="16" rx="2"/>
-      <path class="loco-guard" d="M2 44 L10 36 V44 Z"/>
-      <circle class="wheel" cx="18" cy="48" r="8"/>
-      <circle class="wheel" cx="40" cy="48" r="8"/>
-      <circle class="wheel" cx="62" cy="48" r="8"/>
+    <svg viewBox="0 0 96 72">
+      <rect class="loco-chimney" x="15" y="10" width="11" height="19" rx="3"/>
+      <rect class="loco-chimney-rim" x="12" y="7" width="17" height="6" rx="3"/>
+      <circle class="loco-dome" cx="38" cy="24" r="7"/>
+      <rect class="loco-cab" x="48" y="11" width="38" height="43" rx="6"/>
+      <rect class="loco-roof" x="44" y="6" width="46" height="9" rx="4.5"/>
+      <rect class="loco-window" x="56" y="19" width="22" height="16" rx="4"/>
+      <path class="loco-window-glint" d="M60 23 L66 23 M60 27 L63 27"/>
+      <rect class="loco-boiler" x="10" y="25" width="42" height="29" rx="9"/>
+      <path class="loco-hi" d="M17 31 H43"/>
+      <rect class="loco-headlamp" x="6" y="30" width="6" height="10" rx="3"/>
+      <rect class="loco-chassis" x="8" y="49" width="80" height="7" rx="3.5"/>
+      <path class="loco-guard" d="M3 56 L11 45 V56 Z"/>
+      <rect class="loco-coupler" x="86" y="46" width="8" height="5" rx="2.5"/>
+      <circle class="wheel" cx="21" cy="58" r="9.5"/>
+      <circle class="wheel-hub" cx="21" cy="58" r="3.6"/>
+      <circle class="wheel" cx="46" cy="58" r="9.5"/>
+      <circle class="wheel-hub" cx="46" cy="58" r="3.6"/>
+      <circle class="wheel" cx="72" cy="58" r="10.5"/>
+      <circle class="wheel-hub" cx="72" cy="58" r="4"/>
+      <path class="wheel-rod" d="M21 58 H72"/>
     </svg>
     <span class="smoke"></span>
   </div>

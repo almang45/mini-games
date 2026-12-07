@@ -50,17 +50,34 @@ are shared with the other Kids games.
 
 ## Art
 
-The engine, cars, cargo, rails and tunnel are placeholders for the design pass
-(`design/color-train`). The engine is the `#locoArt` template; cars are
-`.car[data-color][data-cargo]` with `--car-color` set, and everything else about them (body,
-wheels, per-color pattern, cargo shape) is in the stylesheet. Engine has no face on purpose.
+Visual direction: **Warm Storybook Flat** (Direction A, chosen for epic #27) — flat rounded shapes,
+consistent `--ink` (`#22324b`) outlines, top-left 45° lighting, and grayscale-safe patterns and
+cargo shapes so every level plays without relying on color alone.
+
+- `assets/backdrop.webp` (1024×576, static countryside railway station & meadow backdrop) —
+  AI-generated (Antigravity generate_image), 2026-12-07. Prompt: *"16:9 landscape scenic background
+  illustration for a preschool train-building game in Warm Storybook Flat style: soft rounded shapes,
+  deep-navy outlines (#22324b), top-left 45-degree lighting, light-blue sky with two fluffy white
+  clouds and upper-left sun, pastel green rolling hills, small cozy cream-and-terracotta countryside
+  station canopy with honey-wood posts on the far left, rounded trees and bushes, and an uncluttered
+  light-green meadow foreground with two parallel pale warm-sand ground strips; no trains, tracks,
+  tunnels, characters, or text."*
+- Locomotive (`#locoArt` template, intentionally without a face), stone tunnel portal (`.tunnel`),
+  UI button glyphs (copy eye, listen speaker, peek eyes), cargo shapes (`assets/cargo-ball.svg`,
+  `assets/cargo-box.svg`, `assets/cargo-triangle.svg`), wooden-sleeper rail tile (`assets/rail.svg`),
+  steam puff (`assets/smoke.svg`), hint badge (`assets/hint-star.svg`), and `favicon.svg` —
+  hand-written SVGs styled via `css/style.css`.
+- Train cars are `.car[data-color][data-cargo]` with `--car-color` set by `app.js`, rendered with
+  CSS-variable fills, high-contrast per-color patterns, wheels, and SVG cargo shapes.
 
 ## Project layout
 
 ```
-index.html             page shell: top bar, mode tabs, level strip, both trains, tray
-css/style.css          game styling (the shared look is ../shared/kids/kids.css)
-favicon.svg            an engine pulling two cars
+index.html             page shell: top bar, mode tabs, level strip, framed station scene, tray
+css/style.css          Warm Storybook Flat styling, car patterns, tunnel & states (shared: ../shared/kids/kids.css)
+assets/backdrop.webp   countryside station & meadow backdrop (16:9)
+assets/*.svg           hand-written SVGs: cargo (ball, box, triangle), rail tile, smoke puff, hint star
+favicon.svg            Warm Storybook Flat locomotive pulling red and yellow cars
 js/train.js            pure rules: levels, random trains and trays, checking a car (no DOM)
 js/app.js              controller: rendering, the car flight, the tunnel, speech, saving
 js/test/train.test.js  plain Node test script

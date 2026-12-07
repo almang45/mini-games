@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 56">
+  <!-- Soft floor shadow -->
+  <ellipse cx="130" cy="48" rx="112" ry="7" fill="#22324b" fill-opacity="0.16"/>
+  <!-- Rounded wooden feet -->
+  <rect x="44" y="34" width="22" height="14" rx="6" fill="#b87338" stroke="#22324b" stroke-width="3.5"/>
+  <rect x="194" y="34" width="22" height="14" rx="6" fill="#b87338" stroke="#22324b" stroke-width="3.5"/>
+  <!-- Wooden display shelf / tray -->
+  <rect x="14" y="14" width="232" height="24" rx="12" fill="#d99b56" stroke="#22324b" stroke-width="3.5"/>
+  <!-- Lower bevel shade -->
+  <path d="M20 30 H240 C240 34 236 36 232 36 H28 C24 36 20 34 20 30 Z" fill="#b87338" fill-opacity="0.45"/>
+  <!-- Top-left specular highlight -->
+  <path d="M30 20 H118" stroke="#fff4dc" stroke-opacity="0.6" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Decorative wooden dowels / rivets -->
+  <circle cx="34" cy="26" r="3" fill="#22324b" fill-opacity="0.35"/>
+  <circle cx="226" cy="26" r="3" fill="#22324b" fill-opacity="0.35"/>
+</svg>
