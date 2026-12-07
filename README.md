@@ -55,6 +55,7 @@ to, both here and in `index.html`.
 | **[Tombol Ajaib](magic-buttons/)** | Cause-and-effect toy — big buttons switch the light, door, rain, chicken, flower and cat in a garden; free play, guess the shuffled button, or find a two- or three-step chain. |
 | **[Robot Menari](robot-dance/)** | Move-sequence toy — build a dance from four moves, each with its own note; copy a teacher robot, then wrap the moves in a repeat block for dances that go round again. |
 | **[Resep Kue](recipe/)** | Step-order toy — cook five simple recipes by tapping the steps in order, from a dotted picture recipe or on your own, where more than one order can be right. |
+| **[Antar Pulang](go-home/)** | First coding toy — arrows bring a chick home: one arrow at a time, then a program run step by step, then finding the wrong arrow; twelve levels on 3x3 and 4x4 grids. |
 | **[Kereta Warna](color-train/)** | Sequence toy — copy a sample train car by car, then rebuild one from memory after it rolls into a tunnel; ten levels, with cargo and a pattern per color so it plays in grayscale. |
 
 Five games play the rules of well-known commercial games under generic
