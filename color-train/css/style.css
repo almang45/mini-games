@@ -1,14 +1,24 @@
-/* Kereta Warna: the sample train runs along the top, the kid's train below it, and the car
-   tray sits along the bottom nearest the hands. Top bar, mode tabs, level strip, actions and
-   toast come from shared/kids/kids.css. Art here is a placeholder for the design pass. */
+/* Kereta Warna (Konsep A — Warm Storybook Flat):
+   Framed countryside station scene (assets/backdrop.webp) with two wooden-sleeper railway tracks,
+   hand-crafted SVG locomotive, grayscale-safe patterned cars with SVG cargo, stone memory-mode
+   tunnel, and tactile tray shelf below. Top bar, mode tabs, level strip, actions and toast come
+   from shared/kids/kids.css. */
 
 :root {
-  --car: clamp(44px, calc((min(100vw, 960px) - 40px) / 6.6 - 6px), 84px);
-  --choice: clamp(64px, min(20vw, 10vh), 92px);
-  --rail: #9a7652;
+  --car: clamp(44px, calc((min(100vw, 880px) - 72px) / 6.8 - 6px), 84px);
+  --choice: clamp(66px, min(19vw, 10.5vh), 92px);
+  --wood: #c98245;
+  --terracotta: #d45d43;
+  --cream: #fff4dc;
+  --sun: #f6c318;
 }
 
-.app { height: 100vh; height: 100dvh; }
+.app {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  gap: 8px;
+}
 
 .board {
   flex: 1;
@@ -17,15 +27,111 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding-bottom: 10px;
+  gap: 8px;
+  padding-bottom: 4px;
 }
 
-.mode:disabled { opacity: 0.5; cursor: not-allowed; }
+/* ---- UI glyphs in tabs and action buttons ---------------------------------------------- */
+
+.ui-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+.ui-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mode:disabled {
+  opacity: 0.55;
+  border: 2px dashed rgba(34, 50, 75, 0.35);
+  cursor: not-allowed;
+}
 /* Locked is shown by the padlock too, even where the shared CSS hides tab icons. */
 .mode:disabled > .mode-lock { display: inline; }
 
-/* ---- trains ------------------------------------------------------------------------ */
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 rgba(34, 50, 75, 0.2);
+}
+.action:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(34, 50, 75, 0.2);
+}
+.action--peek {
+  background: var(--sun);
+  color: var(--ink);
+}
+.action--peek:disabled {
+  background: var(--ceramic);
+  border-style: dashed;
+}
+
+/* ---- Framed storybook scene ------------------------------------------------------------ */
+
+.scene-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: min(100%, 840px);
+  max-height: 460px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  border: 4px solid var(--ceramic);
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+  box-shadow: 0 10px 22px -12px rgba(34, 50, 75, 0.45);
+  overflow: hidden;
+  background: #cde9fb;
+}
+
+.scene-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tracks {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(14px, 4vh, 40px);
+  padding: 12px 10px clamp(14px, 3vh, 26px);
+}
+
+.track-row {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---- trains & rails -------------------------------------------------------------------- */
 
 .yard {
   position: relative;
@@ -33,193 +139,426 @@
   display: flex;
   justify-content: center;
   overflow: hidden;
-  padding-top: 18px;
+  padding-top: calc(var(--car) * 0.48);
+}
+
+.track-row--build {
+  padding-top: calc(var(--car) * 0.42);
 }
 
 .train {
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  min-height: calc(var(--car) * 0.8 + 6px);
+  min-height: calc(var(--car) * 0.94);
   transition: transform 0.7s ease-in, opacity 0.7s;
 }
 
-.rail + .train--build { margin-top: clamp(12px, 5vh, 48px); }
-
 .rail {
-  width: min(100%, 720px);
-  height: 6px;
-  margin-top: -4px;
-  border-radius: 3px;
-  background: repeating-linear-gradient(90deg, var(--rail) 0 14px, transparent 14px 20px), var(--rail);
-  background-size: auto 3px, auto 3px;
-  background-position: 0 0, 0 100%;
-  background-repeat: repeat-x;
+  width: min(98%, 760px);
+  height: 12px;
+  margin-top: -3px;
+  background: url("../assets/rail.svg") left center / 36px 12px repeat-x;
+  filter: drop-shadow(0 2px 0 rgba(34, 50, 75, 0.18));
 }
+
+/* ---- Warm Storybook Flat locomotive ---------------------------------------------------- */
 
 .loco {
   position: relative;
-  width: calc(var(--car) * 1.2);
-  height: calc(var(--car) * 0.9);
+  width: calc(var(--car) * 1.28);
+  height: calc(var(--car) * 0.96);
   flex: 0 0 auto;
+  filter: drop-shadow(0 3px 0 rgba(34, 50, 75, 0.22));
 }
-.loco svg { display: block; width: 100%; height: 100%; }
-.loco-cab, .loco-boiler { fill: #2f4a6e; }
-.loco-chimney, .loco-guard { fill: #22324b; }
-.loco-window { fill: #cfe8f6; }
-.wheel { fill: #22324b; stroke: #8a95a5; stroke-width: 2; }
+.loco svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.loco-cab {
+  fill: #2f4a6e;
+  stroke: var(--ink);
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+}
+.loco-boiler {
+  fill: #3b5f8f;
+  stroke: var(--ink);
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+}
+.loco-roof,
+.loco-chimney-rim,
+.loco-guard {
+  fill: var(--terracotta);
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.loco-chimney,
+.loco-chassis,
+.loco-coupler {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.loco-dome,
+.loco-headlamp {
+  fill: var(--sun);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.loco-window {
+  fill: var(--cream);
+  stroke: var(--ink);
+  stroke-width: 2.8;
+}
+.loco-window-glint {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.loco-hi {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.48;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.wheel {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.wheel-hub {
+  fill: var(--sun);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.wheel-rod {
+  fill: none;
+  stroke: #d4e0e5;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
 .smoke {
   position: absolute;
-  left: 10%;
-  top: -10px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  left: 5%;
+  top: -22%;
+  width: calc(var(--car) * 0.44);
+  height: calc(var(--car) * 0.36);
+  background: url("../assets/smoke.svg") center / contain no-repeat;
   opacity: 0;
+  pointer-events: none;
 }
+
 .train.is-leaving { transform: translateX(-110vw); }
-.train.is-leaving .smoke { animation: puff 0.6s ease-out infinite; }
+.train.is-leaving .smoke { animation: puff 0.65s ease-out infinite; }
 
 @keyframes puff {
-  0% { opacity: 0.9; transform: translate(0, 0) scale(0.6); }
-  100% { opacity: 0; transform: translate(-10px, -24px) scale(1.8); }
+  0% { opacity: 0.95; transform: translate(0, 2px) scale(0.65); }
+  100% { opacity: 0; transform: translate(10px, -24px) scale(1.45); }
 }
 
-/* A car is a colored box on wheels. Each color also gets its own pattern, so two cars are told
-   apart in grayscale; with cargo, the shape on top tells same-colored cars apart. */
+/* ---- Train cars: CSS-variable colored + grayscale-safe patterns + SVG cargo ------------ */
+
 .car {
   --pattern: none;
   position: relative;
   width: var(--car);
-  height: calc(var(--car) * 0.7);
+  height: calc(var(--car) * 0.68);
   flex: 0 0 auto;
-  margin-bottom: calc(var(--car) * 0.12);
-  border-radius: 6px;
-  border: 2px solid rgba(34, 50, 75, 0.55);
-  background: var(--pattern), var(--car-color, #ccc);
+  margin-bottom: calc(var(--car) * 0.14);
+  border-radius: 10px 10px 6px 6px;
+  border: 3px solid var(--ink);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0 18%, transparent 18% 82%, rgba(34, 50, 75, 0.16) 82% 100%),
+    var(--pattern),
+    var(--car-color, #ccc);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 3px 0 rgba(34, 50, 75, 0.22);
 }
+
+/* Toy train wheels with brass/cream hubcaps */
 .car::before,
 .car::after {
   content: "";
   position: absolute;
-  bottom: calc(var(--car) * -0.14);
-  width: calc(var(--car) * 0.24);
-  height: calc(var(--car) * 0.24);
+  bottom: calc(var(--car) * -0.17);
+  width: calc(var(--car) * 0.27);
+  height: calc(var(--car) * 0.27);
   border-radius: 50%;
-  background: #22324b;
-  border: 2px solid #8a95a5;
+  background: radial-gradient(circle, var(--cream) 0 34%, var(--ink) 38% 100%);
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 1px 0 rgba(34, 50, 75, 0.25);
 }
-.car::before { left: 12%; }
-.car::after { right: 12%; }
+.car::before { left: 11%; }
+.car::after { right: 11%; }
 
-.car[data-color="red"] { --pattern: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.45) 0 4px, transparent 4px 12px); }
-.car[data-color="yellow"] { --pattern: radial-gradient(circle, rgba(34, 50, 75, 0.35) 22%, transparent 24%) 0 0 / 12px 12px; }
-.car[data-color="blue"] { --pattern: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.45) 0 4px, transparent 4px 12px); }
-.car[data-color="green"] { --pattern: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.45) 0 4px, transparent 4px 12px); }
-.car[data-color="orange"] { --pattern: repeating-linear-gradient(-45deg, rgba(34, 50, 75, 0.3) 0 4px, transparent 4px 12px); }
-.car[data-color="purple"] { --pattern: conic-gradient(rgba(255, 255, 255, 0.4) 25%, transparent 0 50%, rgba(255, 255, 255, 0.4) 0 75%, transparent 0) 0 0 / 14px 14px; }
-.car[data-color="pink"] { --pattern: radial-gradient(circle, transparent 30%, rgba(34, 50, 75, 0.3) 32% 42%, transparent 44%) 0 0 / 14px 14px; }
-.car[data-color="indigo"] { --pattern: linear-gradient(transparent 40%, rgba(255, 255, 255, 0.5) 40% 60%, transparent 60%); }
+/* High-contrast per-color patterns so every car pair stays distinct in 100% grayscale.
+   Light colors (yellow, orange, pink) get dark --ink patterns; dark colors get crisp white. */
+.car[data-color="red"] {
+  --pattern: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.52) 0 5px, transparent 5px 13px);
+}
+.car[data-color="yellow"] {
+  --pattern: radial-gradient(circle, rgba(34, 50, 75, 0.45) 26%, transparent 29%) 0 0 / 13px 13px;
+}
+.car[data-color="blue"] {
+  --pattern: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.52) 0 5px, transparent 5px 13px);
+}
+.car[data-color="green"] {
+  --pattern: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.52) 0 5px, transparent 5px 13px);
+}
+.car[data-color="orange"] {
+  --pattern: repeating-linear-gradient(-45deg, rgba(34, 50, 75, 0.38) 0 5px, transparent 5px 13px);
+}
+.car[data-color="purple"] {
+  --pattern: conic-gradient(rgba(255, 255, 255, 0.48) 25%, transparent 0 50%, rgba(255, 255, 255, 0.48) 0 75%, transparent 0) 0 0 / 14px 14px;
+}
+.car[data-color="pink"] {
+  --pattern: radial-gradient(circle, transparent 28%, rgba(34, 50, 75, 0.42) 31% 45%, transparent 48%) 0 0 / 15px 15px;
+}
+.car[data-color="indigo"] {
+  --pattern: linear-gradient(transparent 34%, rgba(255, 255, 255, 0.62) 34% 66%, transparent 66%);
+}
 
+/* Hand-written SVG cargo shapes seated cleanly on top of each car */
 .cargo {
   position: absolute;
   left: 50%;
-  bottom: 100%;
-  width: calc(var(--car) * 0.42);
-  height: calc(var(--car) * 0.42);
-  margin-left: calc(var(--car) * -0.21);
-  margin-bottom: -4px;
-  background: #ffffff;
-  border: 2px solid #22324b;
+  bottom: calc(100% - 2px);
+  width: calc(var(--car) * 0.52);
+  height: calc(var(--car) * 0.52);
+  margin-left: calc(var(--car) * -0.26);
+  background-position: center bottom;
+  background-size: contain;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 2px 0 rgba(34, 50, 75, 0.18));
+  pointer-events: none;
 }
-.car[data-cargo="ball"] .cargo { border-radius: 50%; }
-.car[data-cargo="box"] .cargo { border-radius: 3px; }
-.car[data-cargo="triangle"] .cargo { border: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: #22324b; }
-.car[data-cargo="triangle"] .cargo::after { content: ""; position: absolute; inset: 4px 4px 2px; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: #ffffff; }
+.car[data-cargo="ball"] .cargo { background-image: url("../assets/cargo-ball.svg"); }
+.car[data-cargo="box"] .cargo { background-image: url("../assets/cargo-box.svg"); }
+.car[data-cargo="triangle"] .cargo { background-image: url("../assets/cargo-triangle.svg"); }
 .car:not([data-cargo]) .cargo { display: none; }
 
-.car.is-new { animation: pop 0.45s ease; }
+.car.is-new { animation: pop 0.42s ease; }
 
-/* An empty place behind the engine; the next one to fill has a ring and a "?". */
+/* ---- Empty & active build slots (grayscale-safe silhouette) ---------------------------- */
+
 .slot {
+  position: relative;
   width: var(--car);
-  height: calc(var(--car) * 0.7);
-  margin-bottom: calc(var(--car) * 0.12);
+  height: calc(var(--car) * 0.68);
+  flex: 0 0 auto;
+  margin-bottom: calc(var(--car) * 0.14);
+  padding-bottom: calc(var(--car) * 0.08);
   display: grid;
   place-items: center;
-  border-radius: 6px;
-  border: 3px dashed rgba(34, 50, 75, 0.3);
-  background: rgba(255, 255, 255, 0.6);
-  font-weight: 800;
-  color: rgba(34, 50, 75, 0.35);
+  border-radius: 10px 10px 6px 6px;
+  border: 3px dashed rgba(34, 50, 75, 0.42);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: clamp(1rem, 3vw, 1.35rem);
+  font-weight: 900;
+  color: rgba(34, 50, 75, 0.5);
 }
-.slot.is-current { border-color: var(--ink); color: var(--ink); animation: nudge 1.4s ease-in-out infinite; }
+.slot::before,
+.slot::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--car) * -0.15);
+  width: calc(var(--car) * 0.24);
+  height: calc(var(--car) * 0.24);
+  border-radius: 50%;
+  border: 2px dashed rgba(34, 50, 75, 0.35);
+  background: rgba(255, 255, 255, 0.55);
+}
+.slot::before { left: 12%; }
+.slot::after { right: 12%; }
 
-/* ---- the tunnel (memory mode) ----------------------------------------------------------- */
+.slot.is-current {
+  border: 3.5px solid var(--ink);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px var(--ceramic), 0 0 0 6px var(--ink);
+  animation: nudge 1.4s ease-in-out infinite;
+}
+.slot.is-current::before,
+.slot.is-current::after {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--cream);
+}
+
+/* ---- Stone arch tunnel (memory mode) --------------------------------------------------- */
 
 .tunnel {
   position: absolute;
   inset: 0;
+  z-index: 4;
   display: none;
   justify-content: flex-end;
+  align-items: flex-end;
   pointer-events: none;
 }
 .tunnel-mouth {
-  width: calc(var(--car) * 1.6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: calc(var(--car) * 1.9);
   height: 100%;
-  border-radius: 999px 999px 0 0;
-  background: #6d5a46;
-  border: 4px solid #4a3a2a;
-  border-bottom: 0;
+}
+.tunnel-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(-3px 0 0 rgba(34, 50, 75, 0.15));
 }
 .board.is-remember .tunnel { display: flex; }
 /* Hidden: the sample train has rolled into the tunnel. */
 .board.is-remember .yard.is-hidden #target { transform: translateX(110vw); }
 
-/* ---- tray ------------------------------------------------------------------------------- */
+/* ---- Round dots & action row ----------------------------------------------------------- */
 
-.rounds { display: flex; gap: 8px; }
-.round-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(34, 50, 75, 0.15); }
-.round-dot.is-done { background: var(--go); }
+.board-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.rounds {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.round-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ceramic);
+  border: 2.5px solid var(--ink);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.round-dot.is-done {
+  background: var(--go);
+  transform: scale(1.18);
+  box-shadow: inset 0 0 0 2.5px var(--ceramic);
+}
+
+/* ---- Tray shelf & tactile car choices (>= 64px touch targets) -------------------------- */
 
 .tray {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px clamp(8px, 3vw, 22px);
+  align-items: center;
+  gap: 10px clamp(10px, 3vw, 22px);
   margin: 0 -16px;
   padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
   background: var(--shelf);
+  border-top: 3px solid rgba(34, 50, 75, 0.16);
   border-radius: 28px 28px 0 0;
 }
 
 .choice {
-  --car: calc(var(--choice) * 0.72);
+  --car: calc(var(--choice) * 0.64);
+  position: relative;
   display: grid;
   place-items: end center;
   width: var(--choice);
   height: var(--choice);
-  padding: 0 0 calc(var(--choice) * 0.08);
-  border: 0;
-  border-radius: 20px;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 0 0 calc(var(--choice) * 0.09);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
   background: var(--ceramic);
-  box-shadow: 0 3px 0 rgba(34, 50, 75, 0.15);
+  box-shadow: 0 5px 0 rgba(34, 50, 75, 0.26);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
-.choice:disabled { opacity: 0.5; cursor: not-allowed; }
-.choice:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(34, 50, 75, 0.15); }
-.choice.is-wrong { animation: wobble 0.4s ease; }
-.choice.is-hinted { animation: beckon 1.1s ease-in-out infinite; box-shadow: 0 3px 0 rgba(34, 50, 75, 0.15), 0 0 0 4px var(--ink); }
+.choice:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.26);
+}
+.choice:disabled {
+  opacity: 0.5;
+  border-style: dashed;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.choice.is-wrong {
+  animation: wobble 0.4s ease;
+  box-shadow: 0 0 0 3px var(--ceramic), 0 0 0 6px var(--terracotta);
+}
+.choice.is-hinted {
+  animation: beckon 1.1s ease-in-out infinite;
+  border: 3.5px dashed var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--ceramic),
+    0 0 0 4px var(--ceramic),
+    0 0 0 7.5px var(--ink),
+    0 7px 0 rgba(34, 50, 75, 0.25);
+}
+.choice.is-hinted::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  width: 26px;
+  height: 26px;
+  background: url("../assets/hint-star.svg") center / contain no-repeat;
+  pointer-events: none;
+}
 
-@keyframes beckon { 50% { transform: translateY(-8px); } }
+@keyframes beckon { 50% { transform: translateY(-7px); } }
 
-.flying { position: fixed; pointer-events: none; z-index: 20; }
+.flying {
+  position: fixed;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* ---- Responsive adjustments (zero scroll at 390x844 and short landscape) --------------- */
+
+@media (max-width: 520px) and (orientation: portrait) {
+  :root {
+    --car: clamp(42px, calc((100vw - 72px) / 6.7 - 5px), 64px);
+    --choice: clamp(66px, 21vw, 84px);
+  }
+  .app { gap: 6px; padding-top: 8px; }
+  .steps { padding-block: 4px 6px; }
+  .board { gap: 6px; padding-bottom: 2px; }
+  .scene-frame { border-radius: 22px; }
+  .tracks { gap: 16px; padding: 10px 6px 14px; }
+  .train { gap: 4px; }
+  .tray {
+    gap: 8px 10px;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  }
+}
 
 @media (orientation: landscape) and (max-height: 520px) {
-  :root { --choice: clamp(56px, 15vh, 72px); --car: clamp(36px, 10vh, 56px); }
-  .app { gap: 4px; }
-  .steps { padding-block: 4px; }
-  .board { gap: 2px; padding-bottom: 4px; }
-  .yard { padding-top: 10px; }
+  :root {
+    --choice: clamp(64px, 15vh, 72px);
+    --car: clamp(36px, 10vh, 56px);
+  }
+  .app { gap: 4px; padding-top: 6px; }
+  .steps { padding-block: 3px; }
+  .board { gap: 4px; padding-bottom: 2px; }
+  .tracks { gap: 10px; padding: 6px 8px 10px; }
+  .board-footer { flex-direction: row; gap: 12px; }
   .tray { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .train.is-leaving { transform: none; opacity: 0.25; }
+  .train.is-leaving .smoke { opacity: 0.9; animation: none; }
+  .choice.is-hinted { animation: none; }
+  .slot.is-current { animation: none; }
 }
