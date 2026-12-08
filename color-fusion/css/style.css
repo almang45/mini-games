@@ -1,17 +1,60 @@
-/* Color Fusion: the bowl is the hero; pots sit along the bottom, nearest the hands. The
-   table, top bar, tabs, buttons and toast come from shared/kids/kids.css. */
+/* Color Fusion: warm storybook art-table stage with #22324b-outlined bowl and tactile
+   paint pots (>=64px wide on phones). The table, top bar, tabs, buttons and toast come
+   from shared/kids/kids.css. */
 
 :root {
   --bowl-empty: #f2f6f7;
+  --cream: #fff4dc;
   --lid: #3b4c66;
-  --pot: clamp(50px, min(14.5vw, 10vh), 92px);
-  /* 470px is roughly everything else stacked above and below the bowl, so the pots stay
-     on screen without scrolling. */
-  --bowl-size: clamp(150px, min(60vw, calc(100vh - 470px)), 360px);
+  --pot: clamp(64px, min(16.2vw, 10.5vh), 92px);
+  /* Leaves room for header, tabs, stage frame, readout, and >=64px paint pots without scrolling. */
+  --bowl-size: clamp(148px, min(52vw, calc(100vh - 500px)), 310px);
 }
 
 @supports (height: 1dvh) {
-  :root { --bowl-size: clamp(150px, min(60vw, calc(100dvh - 470px)), 360px); }
+  :root { --bowl-size: clamp(148px, min(52vw, calc(100dvh - 500px)), 310px); }
+}
+
+/* ---- mode tabs & actions ---------------------------------------------------- */
+
+.modes {
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 rgba(34, 50, 75, 0.2);
+}
+
+.mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+}
+
+.mode-icon,
+.btn-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 400px) {
+  .mode { padding: 7px 9px; font-size: 0.82rem; gap: 4px; }
+  /* Keep mode icons visible on phones for 3-5 year old non-readers. */
+  .mode > .mode-icon { display: inline-block; width: 17px; height: 17px; }
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 0 rgba(34, 50, 75, 0.24);
+}
+.action:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.24);
 }
 
 /* ---- play screen ------------------------------------------------------------ */
@@ -30,24 +73,68 @@
   gap: 8px;
   overflow-x: auto;
   max-width: 100%;
-  padding: 4px 4px 8px;
+  padding: 6px 6px 10px;
   scrollbar-width: thin;
 }
 
 .level {
+  position: relative;
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  border: 2px solid rgba(34, 50, 75, 0.2);
+  border: 2.5px solid var(--ink);
   background: var(--ceramic);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 800;
-  color: var(--ink-soft);
+  color: var(--ink);
+  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.18);
 }
-.level.is-cleared { border-color: transparent; color: var(--ceramic); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.level.is-cleared {
+  border-color: var(--ink);
+  color: var(--ceramic);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+.level.is-cleared::after {
+  content: "✓";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--go);
+  border: 2px solid var(--ink);
+  color: var(--ceramic);
+  font-size: 0.65rem;
+  line-height: 14px;
+  text-align: center;
+  text-shadow: none;
+}
 .level.is-current { box-shadow: 0 0 0 3px var(--table), 0 0 0 6px var(--ink); }
-.level:disabled { border-style: dashed; background: transparent; opacity: 0.55; cursor: not-allowed; }
+.level:disabled {
+  border-style: dashed;
+  border-color: rgba(34, 50, 75, 0.35);
+  background: transparent;
+  color: var(--ink-soft);
+  box-shadow: none;
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Framed storybook studio surface around the mixing bowl. */
+.stage-frame {
+  width: min(100%, 720px);
+  padding: clamp(14px, 3vw, 24px) clamp(12px, 3vw, 28px);
+  border-radius: 24px;
+  border: 3px solid var(--ink);
+  background-color: var(--cream);
+  background-image: radial-gradient(rgba(34, 50, 75, 0.09) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+  box-shadow:
+    0 6px 0 rgba(34, 50, 75, 0.22),
+    inset 0 3px 0 rgba(255, 255, 255, 0.7);
+}
 
 .stage {
   display: flex;
@@ -57,7 +144,7 @@
 }
 
 .target {
-  width: clamp(92px, 24vw, 150px);
+  width: clamp(92px, 24vw, 148px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -69,25 +156,26 @@
   width: 100%;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 6px solid var(--ceramic);
-  box-shadow: 0 10px 18px -10px rgba(34, 50, 75, 0.5);
+  border: 5px solid var(--ceramic);
+  outline: 3px solid var(--ink);
+  box-shadow: 0 6px 0 rgba(34, 50, 75, 0.24);
 }
 
-.target-label { margin: 6px 0 0; font-size: 0.78rem; color: var(--ink-soft); }
-.target-name { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
+.target-label { margin: 6px 0 0; font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); }
+.target-name { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.2; color: var(--ink); }
 
-/* The bowl: a white ceramic rim around a wet paint surface. */
+/* The bowl: a #22324b-outlined ceramic rim around a wet paint surface. */
 .bowl {
   position: relative;
   width: var(--bowl-size);
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--ceramic);
+  border: 3.5px solid var(--ink);
   padding: calc(var(--bowl-size) * 0.07);
   box-shadow:
-    0 24px 36px -18px rgba(34, 50, 75, 0.45),
-    0 0 0 1px rgba(34, 50, 75, 0.06),
-    inset 0 -6px 0 rgba(34, 50, 75, 0.06);
+    0 8px 0 rgba(34, 50, 75, 0.24),
+    inset 0 -6px 0 rgba(34, 50, 75, 0.08);
   transition: transform 0.2s ease;
   user-select: none;
 }
@@ -100,7 +188,8 @@
   border-radius: 50%;
   overflow: hidden;
   background: var(--bowl-empty);
-  box-shadow: inset 0 8px 16px rgba(34, 50, 75, 0.18);
+  border: 2.5px solid rgba(34, 50, 75, 0.22);
+  box-shadow: inset 0 8px 14px rgba(34, 50, 75, 0.14);
   transition: background-color 0.55s ease;
 }
 
@@ -110,7 +199,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(ellipse 30% 18% at 32% 24%, rgba(255, 255, 255, 0.55), transparent 70%);
+  background: radial-gradient(ellipse 30% 18% at 32% 24%, rgba(255, 255, 255, 0.58), transparent 70%);
   pointer-events: none;
   z-index: 2;
 }
@@ -131,37 +220,37 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .mix-name {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   min-height: 1.3em;
-  font-size: clamp(1.5rem, 6vw, 2.3rem);
+  font-size: clamp(1.35rem, 5.4vw, 2.1rem);
   font-weight: 800;
   letter-spacing: -0.01em;
   text-align: center;
   line-height: 1.15;
 }
-.mix-name.is-quiet { font-size: clamp(1rem, 3.6vw, 1.25rem); font-weight: 600; color: var(--ink-soft); }
+.mix-name.is-quiet { font-size: clamp(0.98rem, 3.5vw, 1.2rem); font-weight: 700; color: var(--ink-soft); }
 
 .dots {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 5px;
-  min-height: 16px;
+  gap: 6px;
+  min-height: 18px;
   max-width: 260px;
 }
 
 .dot {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15);
+  border: 2px solid var(--ink);
 }
-.dot--white { box-shadow: inset 0 0 0 1.5px rgba(34, 50, 75, 0.3); }
-.dots--hint .dot { width: 13px; height: 13px; }
+.dot--white { border-color: var(--ink); }
+.dots--hint .dot { width: 15px; height: 15px; }
 
 /* ---- paint pots ------------------------------------------------------------- */
 
@@ -170,10 +259,11 @@
   bottom: 0;
   display: flex;
   justify-content: center;
-  gap: clamp(6px, 2.4vw, 22px);
+  gap: clamp(6px, 2vw, 20px);
   margin: 0 -16px;
-  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  padding: 14px 10px calc(14px + env(safe-area-inset-bottom));
   background: var(--shelf);
+  border-top: 3px solid var(--ink);
   border-radius: 28px 28px 0 0;
 }
 
@@ -181,10 +271,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   border: 0;
   background: none;
-  padding: 2px;
+  padding: 0;
+  min-width: 64px;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -193,7 +284,7 @@
 .jar {
   position: relative;
   width: var(--pot);
-  height: calc(var(--pot) * 1.08);
+  height: calc(var(--pot) * 1.06);
   transform-origin: 50% 90%;
   transition: transform 0.15s ease;
 }
@@ -203,28 +294,83 @@
   top: 0;
   left: 9%;
   right: 9%;
-  height: 20%;
-  border-radius: 7px 7px 3px 3px;
+  height: 22%;
+  border-radius: 8px 8px 3px 3px;
+  border: 3px solid var(--ink);
   background: var(--lid);
 }
 
 .jar-body {
   position: absolute;
-  top: 16%;
+  top: 17%;
   left: 0;
   right: 0;
   bottom: 0;
   border-radius: 12px 12px 22px 22px;
+  border: 3px solid var(--ink);
   background-color: var(--pigment);
-  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0.35) 0 14%, transparent 15% 100%);
-  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.14), 0 6px 10px -6px rgba(34, 50, 75, 0.6);
+  box-shadow:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.14),
+    0 5px 0 rgba(34, 50, 75, 0.26);
+  overflow: hidden;
 }
-.pot[data-pigment="white"] .jar-body { box-shadow: inset 0 0 0 2px rgba(34, 50, 75, 0.16), inset 0 -5px 0 rgba(34, 50, 75, 0.08), 0 6px 10px -6px rgba(34, 50, 75, 0.6); }
 
-.pot-name { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); }
+/* Specular highlight + distinct subtle pattern per pigment for grayscale legibility. */
+.jar-body::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  width: 6px;
+  height: 55%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+.pot[data-pigment="red"] .jar-body {
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.22) 0 5px, transparent 5px 12px);
+}
+.pot[data-pigment="yellow"] .jar-body {
+  background-image: radial-gradient(rgba(34, 50, 75, 0.22) 2.2px, transparent 2.2px);
+  background-size: 11px 11px;
+}
+.pot[data-pigment="blue"] .jar-body {
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.24) 0 4px, transparent 4px 11px);
+}
+.pot[data-pigment="white"] .jar-body {
+  background-image: radial-gradient(circle at 50% 55%, transparent 9px, rgba(34, 50, 75, 0.16) 9px 12px, transparent 12px);
+}
+.pot[data-pigment="black"] .jar-body {
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 4px, transparent 4px 11px);
+}
 
-.pot:active .jar { transform: rotate(-12deg) translateY(-3px); }
+.pot-name { font-size: 0.78rem; font-weight: 800; color: var(--ink); }
+
+.pot:active .jar { transform: rotate(-10deg) translateY(2px); }
 .pot.is-hinted .jar { animation: beckon 1.1s ease-in-out infinite; }
+/* Static high-contrast ring + pointer badge so hinted pots stay obvious under reduced motion. */
+.pot.is-hinted .jar-body {
+  box-shadow:
+    0 0 0 3px var(--cream),
+    0 0 0 7px var(--go),
+    0 5px 0 rgba(34, 50, 75, 0.26);
+}
+.pot.is-hinted .jar::after {
+  content: "★";
+  position: absolute;
+  top: -12px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f6c318;
+  border: 2.5px solid var(--ink);
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 20px;
+  text-align: center;
+  z-index: 2;
+}
 
 @keyframes beckon {
   50% { transform: translateY(-6px); }
@@ -239,11 +385,11 @@
   margin: -12px 0 0 -12px;
   border-radius: 50% 50% 50% 0;
   rotate: -45deg;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15), 0 4px 8px rgba(34, 50, 75, 0.3);
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 8px rgba(34, 50, 75, 0.28);
   pointer-events: none;
   z-index: 20;
 }
-.droplet--white { box-shadow: inset 0 0 0 1.5px rgba(34, 50, 75, 0.3), 0 4px 8px rgba(34, 50, 75, 0.3); }
 
 /* ---- color book ------------------------------------------------------------- */
 
@@ -255,7 +401,7 @@
   padding-bottom: 28px;
 }
 
-.book-count { margin: 4px 0 0; font-size: 1.05rem; font-weight: 700; }
+.book-count { margin: 4px 0 0; font-size: 1.05rem; font-weight: 800; color: var(--ink); }
 
 .book-grid {
   width: 100%;
@@ -271,47 +417,67 @@
   align-items: center;
   gap: 6px;
   padding: 8px 8px 10px;
-  border: 0;
-  border-radius: 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
   background: var(--ceramic);
-  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.1);
+  box-shadow: 0 4px 0 rgba(34, 50, 75, 0.2);
   text-align: center;
 }
 
 .chip-swatch {
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 9px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
   display: grid;
   place-items: center;
   font-size: 1.6rem;
   font-weight: 800;
-  color: rgba(34, 50, 75, 0.35);
+  color: rgba(34, 50, 75, 0.55);
 }
-.chip--white .chip-swatch { box-shadow: inset 0 0 0 1.5px rgba(34, 50, 75, 0.16); }
-.chip--locked { background: transparent; box-shadow: inset 0 0 0 2px rgba(34, 50, 75, 0.14); cursor: default; }
-.chip--locked .chip-swatch { background: rgba(34, 50, 75, 0.06); }
+.chip--locked {
+  background: var(--cream);
+  border: 2.5px dashed rgba(34, 50, 75, 0.35);
+  box-shadow: none;
+  cursor: default;
+}
+.chip--locked .chip-swatch {
+  border: 2px dashed rgba(34, 50, 75, 0.25);
+  background: rgba(34, 50, 75, 0.05);
+}
 
-.chip-name { font-size: 0.85rem; font-weight: 700; line-height: 1.2; }
-.chip .dots { gap: 3px; min-height: 10px; }
-.chip .dot { width: 10px; height: 10px; }
+.chip-name { font-size: 0.85rem; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.chip .dots { gap: 4px; min-height: 12px; }
+.chip .dot { width: 12px; height: 12px; border-width: 1.5px; }
 
 .reset {
   margin-top: 8px;
-  border: 1.5px solid rgba(34, 50, 75, 0.25);
-  background: none;
+  min-height: 44px;
+  border: 2.5px solid var(--ink);
+  background: var(--ceramic);
   border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 0.85rem;
-  color: var(--ink-soft);
+  padding: 8px 18px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(34, 50, 75, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pot.is-hinted .jar,
+  .bowl.is-full,
+  .bowl.is-matched { animation: none; }
+  .paint,
+  .bowl,
+  .jar { transition: none; }
 }
 
 /* Landscape phones are too short to stack everything: the tabs join the top row, the pots
    move to a shelf on the right, and the color name sits beside the bowl. */
 @media (orientation: landscape) and (max-height: 520px) {
   :root {
-    --bowl-size: clamp(130px, calc(100vh - 200px), 260px);
-    --pot: clamp(34px, 10vh, 50px);
+    --bowl-size: clamp(120px, calc(100vh - 210px), 240px);
+    --pot: clamp(44px, 11vh, 60px);
   }
   .app {
     display: grid;
@@ -334,6 +500,7 @@
     align-content: center;
     column-gap: 18px;
   }
+  .stage-frame { width: auto; padding: 12px 16px; }
   .levels { flex: 0 0 100%; }
   .target { width: clamp(72px, 13vw, 120px); }
   .readout { width: clamp(140px, 24vw, 260px); }
@@ -346,6 +513,9 @@
     gap: 8px 10px;
     margin: 0;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-top: 0;
+    border-left: 3px solid var(--ink);
     border-radius: 24px 0 0 24px;
   }
+  .pot { min-width: 0; }
 }
