@@ -30,13 +30,25 @@
 
   <nav class="modes" role="tablist" data-i18n-label="modes">
     <button type="button" role="tab" class="mode" data-mode="free" aria-selected="true" aria-controls="stage">
-      <span aria-hidden="true">🎵</span> <span data-i18n="modeFree">Bebas</span>
+      <svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 17.5 A2.5 2.5 0 1 1 7.5 15 A2.5 2.5 0 0 1 10 17.5 Z M10 17.5 V6 L18 4.5 V15.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="15.5" cy="15.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      </svg>
+      <span data-i18n="modeFree">Bebas</span>
     </button>
     <button type="button" role="tab" class="mode" data-mode="songs" aria-selected="false" aria-controls="stage">
-      <span aria-hidden="true">🎶</span> <span data-i18n="modeSongs">Lagu</span>
+      <svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M8 9 H16 M8 13 H16 M8 17 H13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span data-i18n="modeSongs">Lagu</span>
     </button>
     <button type="button" role="tab" class="mode" data-mode="echo" aria-selected="false" aria-controls="stage">
-      <span aria-hidden="true">👂</span> <span data-i18n="modeEcho">Tiru</span>
+      <svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6.5 10.5 A5.5 5.5 0 1 1 16.5 14 C15.2 15.8 14.5 17 14 18.5 A2.5 2.5 0 0 1 9.5 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M10 10.5 A2.5 2.5 0 0 1 14 12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span data-i18n="modeEcho">Tiru</span>
     </button>
   </nav>
 
@@ -63,10 +75,18 @@
 
     <div class="actions" id="actions" hidden>
       <button type="button" class="action" id="btnListen">
-        <span aria-hidden="true">🔈</span> <span data-i18n="listen">Dengar</span>
+        <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5 H8.5 L14 5.5 V18.5 L8.5 14.5 H4 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M17.5 9 A4.5 4.5 0 0 1 17.5 15 M20 6.8 A7.5 7.5 0 0 1 20 17.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span data-i18n="listen">Dengar</span>
       </button>
       <button type="button" class="action" id="btnRestart">
-        <span aria-hidden="true">↺</span> <span data-i18n="restart">Ulangi</span>
+        <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12 A7 7 0 1 1 16.5 6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M16.5 3.5 V7.5 H12.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span data-i18n="restart">Ulangi</span>
       </button>
     </div>
   </main>
