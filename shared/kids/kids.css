@@ -8,7 +8,9 @@
   --ink: #22324b;
   --ink-soft: #586a80;
   --ceramic: #ffffff;
+  --cream: #fff4dc;
   --go: #1f8a4c;
+  --oops: #e03a32;
   --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
 }
 
@@ -106,13 +108,13 @@ h1 {
 .lang-btn[aria-pressed="true"] { background: var(--ink); color: var(--ceramic); }
 
 .icon-btn {
-  border: 0;
+  border: 2px solid rgba(34, 50, 75, 0.22);
   background: var(--ceramic);
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   font-size: 1.05rem;
-  box-shadow: 0 1px 0 rgba(34, 50, 75, 0.12);
+  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.16);
 }
 
 @media (max-width: 420px) {
@@ -128,12 +130,18 @@ h1 {
   gap: 4px;
   background: var(--ceramic);
   padding: 4px;
+  border: 2.5px solid var(--ink);
   border-radius: 999px;
-  box-shadow: 0 1px 0 rgba(34, 50, 75, 0.12);
+  box-shadow: 0 3px 0 rgba(34, 50, 75, 0.2);
   max-width: 100%;
 }
 
 .mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
   border: 0;
   background: none;
   padding: 8px 14px;
@@ -146,8 +154,8 @@ h1 {
 .mode[aria-selected="true"] { background: var(--ink); color: var(--ceramic); }
 
 @media (max-width: 400px) {
-  .mode { padding: 8px 10px; font-size: 0.85rem; }
-  .mode > [aria-hidden="true"] { display: none; }
+  /* Keep mode icons visible on phones so 3-5 year old non-readers can tell modes apart. */
+  .mode { padding: 7px 10px; font-size: 0.84rem; gap: 4px; }
 }
 
 .screens {
@@ -166,15 +174,20 @@ h1 {
 }
 
 .action {
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  border: 2.5px solid var(--ink);
   background: var(--ceramic);
   border-radius: 999px;
-  padding: 10px 18px;
+  padding: 10px 20px;
   font-size: 1rem;
-  font-weight: 700;
-  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.15);
+  font-weight: 800;
+  box-shadow: 0 4px 0 rgba(34, 50, 75, 0.24);
 }
-.action:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(34, 50, 75, 0.15); }
+.action:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(34, 50, 75, 0.24); }
 .action:disabled { opacity: 0.4; cursor: not-allowed; }
 .action--go { background: var(--go); color: var(--ceramic); padding-inline: 28px; }
 .action.is-nudging { animation: nudge 1.4s ease-in-out infinite; }
@@ -193,19 +206,20 @@ h1 {
 
 .step {
   flex: 0 0 auto;
-  min-width: 36px;
-  height: 36px;
+  min-width: 42px;
+  height: 42px;
   padding: 0 6px;
   border-radius: 999px;
-  border: 2px solid rgba(34, 50, 75, 0.2);
+  border: 2.5px solid var(--ink);
   background: var(--ceramic);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   font-weight: 800;
-  color: var(--ink-soft);
+  color: var(--ink);
+  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.18);
 }
-.step.is-done { border-color: transparent; background: var(--go); color: var(--ceramic); }
+.step.is-done { border-color: var(--ink); background: var(--go); color: var(--ceramic); }
 .step.is-current { box-shadow: 0 0 0 3px var(--table), 0 0 0 6px var(--ink); }
-.step:disabled { border-style: dashed; background: transparent; opacity: 0.55; cursor: not-allowed; }
+.step:disabled { border-style: dashed; border-color: rgba(34, 50, 75, 0.35); background: transparent; color: var(--ink-soft); box-shadow: none; opacity: 0.65; cursor: not-allowed; }
 
 @keyframes nudge {
   50% { transform: scale(1.07); }
