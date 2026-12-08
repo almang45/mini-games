@@ -30,19 +30,32 @@
 
   <nav class="pages" id="pages" data-i18n-label="pictures"></nav>
 
-  <main class="easel" id="easel">
-    <svg class="picture" id="picture" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
-  </main>
+  <div class="stage-frame">
+    <main class="easel" id="easel">
+      <svg class="picture" id="picture" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
+    </main>
+  </div>
 
   <div class="actions" id="actions">
     <button type="button" class="action" id="btnUndo" data-i18n-label="undoLabel">
-      <span aria-hidden="true">↶</span> <span data-i18n="undo">Ups</span>
+      <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 7 L4 12 L9 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5 12 H15 A4.5 4.5 0 0 1 15 21 H12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span data-i18n="undo">Ups</span>
     </button>
     <button type="button" class="action" id="btnClear" data-i18n-label="clearLabel">
-      <span aria-hidden="true">🧽</span> <span data-i18n="clear">Hapus</span>
+      <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 7 H19 M9 7 V5 H15 V7 M7 7 L8 19 H16 L17 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span data-i18n="clear">Hapus</span>
     </button>
     <button type="button" class="action" id="btnSave" data-i18n-label="saveLabel">
-      <span aria-hidden="true">💾</span> <span data-i18n="save">Simpan</span>
+      <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4 V14 M8 10 L12 14 L16 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5 16 V19 H19 V16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span data-i18n="save">Simpan</span>
     </button>
   </div>
 
