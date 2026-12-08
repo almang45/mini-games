@@ -31,12 +31,18 @@
   <nav class="steps" id="levels" data-i18n-label="levels"></nav>
 
   <main class="board">
-    <p class="prompt" data-i18n="prompt">Apa selanjutnya?</p>
-    <div class="string" id="string" role="img"></div>
-    <div class="rounds" id="rounds" aria-hidden="true"></div>
+    <div class="stage-frame">
+      <p class="prompt" data-i18n="prompt">Apa selanjutnya?</p>
+      <div class="string" id="string" role="img"></div>
+      <div class="rounds" id="rounds" aria-hidden="true"></div>
+    </div>
     <div class="actions">
       <button type="button" class="action" id="btnListen">
-        <span aria-hidden="true">🔈</span> <span data-i18n="listen">Dengar</span>
+        <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5 H8.5 L14 5.5 V18.5 L8.5 14.5 H4 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M17.5 9 A4.5 4.5 0 0 1 17.5 15 M20 6.8 A7.5 7.5 0 0 1 20 17.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span data-i18n="listen">Dengar</span>
       </button>
     </div>
   </main>
