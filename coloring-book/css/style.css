@@ -1,8 +1,10 @@
-/* Buku Mewarnai: the page being colored is the hero; the crayon box sits along the bottom,
-   nearest the hands. The table, top bar, buttons and toast come from shared/kids/kids.css. */
+/* Buku Mewarnai: warm storybook easel frame, >=64px picture thumbnails and chunky >=64px
+   #22324b-outlined crayons with grayscale-safe selection badges. The table, top bar,
+   buttons and toast come from shared/kids/kids.css. */
 
 :root {
-  --crayon-w: clamp(30px, 10.5vw, 46px);
+  --cream: #fff4dc;
+  --crayon-w: 64px;
 }
 
 /* ---- picture strip -------------------------------------------------------------- */
@@ -13,25 +15,52 @@
   gap: 10px;
   max-width: 100%;
   overflow-x: auto;
-  padding: 6px 6px 8px;
+  padding: 6px 10px 10px;
   scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 18px), transparent 100%);
 }
 
 .page-thumb {
   flex: 0 0 auto;
-  width: 54px;
-  height: 54px;
+  width: 64px;
+  height: 64px;
   padding: 0;
-  border: 0;
-  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
   background: var(--ceramic);
-  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.15);
+  box-shadow: 0 3px 0 rgba(34, 50, 75, 0.22);
   overflow: hidden;
+  scroll-snap-align: start;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.page-thumb:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(34, 50, 75, 0.22);
 }
 .page-thumb svg { display: block; width: 100%; height: 100%; pointer-events: none; }
-.page-thumb[aria-current="true"] { box-shadow: 0 0 0 3px var(--table), 0 0 0 6px var(--ink); }
+.page-thumb[aria-current="true"] {
+  box-shadow: 0 0 0 3px var(--table), 0 0 0 6px var(--ink);
+}
 
-/* ---- the page ---------------------------------------------------------------------- */
+/* ---- framed easel & page -------------------------------------------------------- */
+
+.stage-frame {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(10px, 2vw, 18px);
+  border-radius: 24px;
+  border: 3px solid var(--ink);
+  background-color: var(--cream);
+  background-image: radial-gradient(rgba(34, 50, 75, 0.09) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+  box-shadow:
+    0 6px 0 rgba(34, 50, 75, 0.22),
+    inset 0 3px 0 rgba(255, 255, 255, 0.7);
+}
 
 /* flex-basis 0 so the easel is exactly the space left over; app.js sizes the page to it. */
 .easel {
@@ -45,49 +74,117 @@
   display: block;
   width: var(--page, 0px);
   height: var(--page, 0px);
-  filter: drop-shadow(0 12px 16px rgba(34, 50, 75, 0.28));
+  filter: drop-shadow(0 5px 0 rgba(34, 50, 75, 0.22));
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
 }
 .picture [data-region] { cursor: pointer; transition: fill 0.25s ease; }
 
-/* ---- crayon box ---------------------------------------------------------------------- */
+/* ---- action buttons ------------------------------------------------------------- */
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 0 rgba(34, 50, 75, 0.24);
+}
+.action:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.24);
+}
+.btn-icon {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+}
+
+/* ---- crayon box (>=64px targets on desktop and phone) --------------------------- */
 
 .crayons {
   position: sticky;
   bottom: 0;
-  display: grid;
-  grid-template-columns: repeat(7, var(--crayon-w));
-  justify-content: center;
-  gap: 8px clamp(6px, 2.4vw, 14px);
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  overflow-x: auto;
   margin: 0 -16px;
-  padding: 14px 16px calc(10px + env(safe-area-inset-bottom));
+  padding: 16px 16px calc(12px + env(safe-area-inset-bottom));
   background: var(--shelf);
+  border-top: 3px solid var(--ink);
   border-radius: 28px 28px 0 0;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
 }
+.crayon:first-child { margin-left: auto; }
+.crayon:last-child { margin-right: auto; }
 
 .crayon {
+  position: relative;
+  flex: 0 0 auto;
   width: var(--crayon-w);
-  height: calc(var(--crayon-w) * 1.7);
-  padding: 0;
-  border: 0;
-  background: none;
-  transition: transform 0.15s ease;
+  height: 84px;
+  padding: 6px 10px 4px;
+  border: 2.5px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  scroll-snap-align: start;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
-.crayon svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 2px rgba(34, 50, 75, 0.25)); }
-.crayon[aria-checked="true"] { transform: translateY(-10px); }
+.crayon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 0 rgba(34, 50, 75, 0.24));
+}
+/* Give every crayon crisp #22324b storybook outlines via CSS (crayonSvg is in app.js). */
+.crayon svg path,
+.crayon svg rect:first-of-type {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
 
-/* One row of fourteen: 32px of padding plus thirteen 10px gaps leaves the rest for crayons. */
-@media (min-width: 700px) {
-  :root { --crayon-w: clamp(30px, calc((100vw - 162px) / 14), 46px); }
-  .crayons { grid-template-columns: repeat(14, var(--crayon-w)); column-gap: 10px; }
+/* High-contrast static frame + check badge so selected crayon reads in grayscale & reduced motion. */
+.crayon[aria-checked="true"] {
+  transform: translateY(-8px);
+  background: var(--cream);
+  border-color: var(--ink);
+  box-shadow:
+    0 0 0 3px var(--go),
+    0 4px 0 rgba(34, 50, 75, 0.24);
+}
+.crayon[aria-checked="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--go);
+  border: 2.5px solid var(--ink);
+  color: var(--ceramic);
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 17px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crayon,
+  .page-thumb,
+  .picture [data-region] { transition: none; }
 }
 
 /* Landscape phones: the picture strip joins the top row, the buttons stack on the left and
-   the crayon box stands on the right, three crayons across. */
+   the crayon box stands on the right. */
 @media (orientation: landscape) and (max-height: 520px) {
-  :root { --crayon-w: clamp(22px, calc((100vh - 96px) / 9), 40px); }
   .app {
     display: grid;
     /* minmax(0, …) so the page, which app.js sizes from the easel, can't push its own track wider. */
@@ -104,19 +201,25 @@
   h1 { display: none; }
   .toggles { grid-area: toggles; padding-right: 16px; }
   .pages { grid-area: pages; min-width: 0; padding-block: 4px; }
-  .page-thumb { width: 42px; height: 42px; }
-  .easel { grid-area: easel; padding-bottom: 12px; }
+  .page-thumb { width: 46px; height: 46px; }
+  .stage-frame { grid-area: easel; padding: 8px; border-radius: 18px; }
   .actions { grid-area: actions; flex-direction: column; justify-content: center; }
-  .action { padding: 8px 14px; font-size: 0.9rem; }
+  .action { min-height: 44px; padding: 8px 14px; font-size: 0.9rem; }
   .crayons {
     grid-area: crayons;
     position: static;
-    grid-template-columns: repeat(3, var(--crayon-w));
+    display: grid;
+    grid-template-columns: repeat(3, 52px);
     align-content: center;
-    gap: 6px 10px;
+    gap: 6px;
     margin: 0;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) 16px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) 14px;
+    border-top: 0;
+    border-left: 3px solid var(--ink);
     border-radius: 24px 0 0 24px;
   }
-  .crayon[aria-checked="true"] { transform: translateY(-6px); }
+  .crayon:first-child,
+  .crayon:last-child { margin: 0; }
+  .crayon { width: 52px; height: 64px; padding: 4px 6px; }
+  .crayon[aria-checked="true"] { transform: translateY(-4px); }
 }
