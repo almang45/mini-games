@@ -1,15 +1,80 @@
-/* Jejak Huruf dan Angka: a sheet from an Indonesian handwriting book (buku tulis halus) is the
-   hero, with its blue cap line and baseline and a pink dashed middle line. The table, top bar,
-   mode tabs, letter strip, buttons and toast come from shared/kids/kids.css. */
+/* Jejak Huruf dan Angka: warm storybook desk framing an Indonesian handwriting sheet
+   (buku tulis halus). The table, top bar, mode tabs, letter strip, buttons and toast come
+   from shared/kids/kids.css. */
 
 :root {
   --rule: #9fcfe0;
   --rule-mid: #f1a5b7;
-  --track: #e3eaef;
-  --dots: #8293a7;
+  --track: #dce5eb;
+  --dots: #6f8299;
+  --cream: #fff4dc;
+  --oops: #e03a32;
 }
 
-/* ---- the sheet --------------------------------------------------------------------- */
+/* Keep the title on a single crisp line on 390px phones. */
+h1 {
+  font-size: clamp(0.95rem, 3.7vw, 1.55rem);
+  white-space: nowrap;
+}
+
+/* ---- mode tabs & letter strip --------------------------------------------------- */
+
+.modes {
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 rgba(34, 50, 75, 0.2);
+}
+
+.mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+}
+
+.mode-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 400px) {
+  .mode { padding: 7px 9px; font-size: 0.8rem; gap: 4px; }
+  /* Keep A / a / 1 mode badges visible on phones for 3-5 year old non-readers. */
+  .mode > .mode-icon { display: inline-block; width: 17px; height: 17px; }
+}
+
+.steps {
+  padding: 6px 8px 10px;
+  gap: 8px;
+}
+
+.steps .step {
+  min-width: 46px;
+  height: 46px;
+  border: 2.5px solid var(--ink);
+  font-size: 1rem;
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(34, 50, 75, 0.2);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.steps .step:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(34, 50, 75, 0.2);
+}
+.steps .step.is-done {
+  border-color: var(--ink);
+  background: var(--go);
+  color: var(--ceramic);
+}
+.steps .step.is-current {
+  box-shadow: 0 0 0 3px var(--table), 0 0 0 6px var(--ink);
+}
+
+@media (max-width: 420px) {
+  .steps .step { min-width: 44px; height: 44px; font-size: 0.95rem; }
+}
+
+/* ---- framed storybook desk & handwriting sheet ---------------------------------- */
 
 .desk {
   flex: 1 1 0;
@@ -18,6 +83,22 @@
   flex-direction: column;
   gap: 10px;
   padding-bottom: calc(14px + env(safe-area-inset-bottom));
+}
+
+.stage-frame {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(10px, 2vw, 18px);
+  border-radius: 24px;
+  border: 3px solid var(--ink);
+  background-color: var(--cream);
+  background-image: radial-gradient(rgba(34, 50, 75, 0.09) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+  box-shadow:
+    0 6px 0 rgba(34, 50, 75, 0.22),
+    inset 0 3px 0 rgba(255, 255, 255, 0.7);
 }
 
 /* flex-basis 0 so the paper is exactly the space left over; app.js sizes the board to it. */
@@ -33,19 +114,23 @@
   width: var(--size, 0px);
   height: var(--size, 0px);
   overflow: visible;
-  filter: drop-shadow(0 12px 16px rgba(34, 50, 75, 0.25));
+  filter: drop-shadow(0 5px 0 rgba(34, 50, 75, 0.22));
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.sheet { fill: var(--ceramic); }
-.rule { stroke: var(--rule); stroke-width: 0.7; }
+.sheet {
+  fill: var(--ceramic);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.rule { stroke: var(--rule); stroke-width: 0.85; }
 .rule--mid { stroke: var(--rule-mid); stroke-dasharray: 2.5 2; }
-.rule--tail { opacity: 0.45; }
+.rule--tail { opacity: 0.5; }
 
 .track { fill: none; stroke: var(--track); stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
-.dots { fill: none; stroke: var(--dots); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 0 4.5; }
+.dots { fill: none; stroke: var(--dots); stroke-width: 1.9; stroke-linecap: round; stroke-dasharray: 0 4.5; }
 
 .ink path,
 .ink polyline,
@@ -62,7 +147,7 @@
 /* The green dot: where the finger goes next, numbered with the stroke, arrow pointing the way. */
 .start .dot circle {
   fill: var(--go);
-  stroke: var(--ceramic);
+  stroke: var(--ink);
   stroke-width: 1.5;
   transform-box: fill-box;
   transform-origin: center;
@@ -76,13 +161,20 @@
   text-anchor: middle;
   dominant-baseline: central;
 }
-.start .arrow { fill: var(--go); }
+.start .arrow {
+  fill: var(--go);
+  stroke: var(--ink);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
 .start.is-wobbling { animation: wobble 0.45s ease; }
+.start.is-wobbling .dot circle { fill: var(--oops); stroke-width: 2; }
+.start.is-wobbling .arrow { fill: var(--oops); }
 .board.is-drawing .start,
 .board.is-watching .start { opacity: 0; }
 
 @keyframes beckon {
-  50% { transform: scale(1.22); }
+  50% { transform: scale(1.2); }
 }
 
 /* ---- caption and buttons -------------------------------------------------------------- */
@@ -91,12 +183,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .caption {
   margin: 0;
-  min-height: 3.4rem;
+  min-height: 2.6rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -105,11 +197,38 @@
   text-align: center;
 }
 .caption.is-done { animation: pop 0.5s ease; }
-.caption-prompt { font-size: clamp(1.1rem, 4.6vw, 1.5rem); font-weight: 800; }
-.caption-char { font-size: 2.6rem; font-weight: 900; line-height: 1; }
-.caption-emoji { font-size: 2.3rem; line-height: 1; }
-.caption-word { font-size: 1.7rem; font-weight: 800; }
+.caption-prompt { font-size: clamp(1.05rem, 4.4vw, 1.4rem); font-weight: 800; }
+.caption-char { font-size: 2.4rem; font-weight: 900; line-height: 1; }
+.caption-emoji { font-size: 2.2rem; line-height: 1; }
+.caption-word { font-size: 1.6rem; font-weight: 800; }
 .caption-things { flex-basis: 100%; font-size: 1.35rem; letter-spacing: 2px; line-height: 1.2; }
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 10px 20px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 0 rgba(34, 50, 75, 0.24);
+}
+.action:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.24);
+}
+.btn-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start .dot circle { animation: none; }
+  .start.is-wobbling { animation: none; }
+  .board.is-done .ink,
+  .caption.is-done { animation: none; }
+}
 
 /* Landscape phones: tabs join the top row, the letter strip runs under it, and the caption
    and buttons stand beside the sheet. */
@@ -129,15 +248,17 @@
   h1 { display: none; }
   .modes { grid-area: modes; justify-self: center; }
   .toggles { grid-area: toggles; }
-  .steps { grid-area: steps; padding-block: 6px 8px; }
+  .steps { grid-area: steps; padding-block: 4px 6px; }
+  .steps .step { min-width: 38px; height: 38px; font-size: 0.9rem; }
   .desk { grid-area: desk; flex-direction: row; gap: 16px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .stage-frame { padding: 8px; border-radius: 18px; }
   .side { flex: 0 0 clamp(180px, 34vw, 300px); justify-content: center; }
+  .action { min-height: 44px; padding: 8px 16px; }
   .caption-things { font-size: 1.1rem; }
 }
 /* The smallest landscape phones fit three tabs between the back link and the toggles. */
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 700px) {
   .back-link { font-size: 0; padding: 6px 11px; }
   .back-link::before { content: "←"; font-size: 1rem; }
-  .mode { padding: 8px 10px; font-size: 0.85rem; }
-  .mode > [aria-hidden="true"] { display: none; }
+  .mode { padding: 6px 9px; font-size: 0.8rem; }
 }
