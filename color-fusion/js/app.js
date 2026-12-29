@@ -709,8 +709,8 @@
     if (!STIR.needsMixing(p)) return inside;
     armNudge();
     sinceLook += inside;
-    // The mix button names the color when its last stroke is done.
-    if (sinceLook >= LOOK_EVERY && !(glide && glide.toTheEnd)) {
+    // The mix button names the color when its last stroke is done; so does a stroke that is hurried.
+    if (sinceLook >= LOOK_EVERY && !(glide && (glide.toTheEnd || glide.hurried))) {
       sinceLook = 0;
       if (STIR.settle(p)) mixDone();
     }
@@ -729,6 +729,8 @@
   function grabKnife(e) {
     if (finger || e.button !== 0) return;
     e.preventDefault();
+    // Quick taps: the last one's stroke still counts in full.
+    if (glide && !glide.toTheEnd) finishStroke();
     endGlide();
     measure();
     const at = toPalette(e);
@@ -755,9 +757,14 @@
   function releaseKnife(e) {
     if (!finger || e.pointerId !== finger.id) return;
     const tap = e.type === "pointerup" && !finger.moved ? { x: finger.x, y: finger.y } : null;
-    follow(finger, 0, 0); // thick paint lags: finish the smear up to where the finger let go
-    if (STIR.settle(palette())) mixDone();
-    putKnifeDown();
+    let done = false;
+    try {
+      follow(finger, 0, 0); // thick paint lags: finish the smear up to where the finger let go
+      done = STIR.settle(palette());
+    } finally {
+      putKnifeDown(); // whatever happens, the next touch must find the knife free
+    }
+    if (done) mixDone();
     if (tap && palette().history.length) startGlide({ points: STIR.tapStroke(palette(), tap), seconds: TAP_STROKE_S });
   }
 
@@ -785,12 +792,19 @@
     glide = { next: 1, x: points[0].x, y: points[0].y, speed: length / plan.seconds, points, toTheEnd: plan.toTheEnd, palette: palette() };
     knife.down = false;
     if (KIDS.reducedMotion.matches) {
-      // The whole stroke at once: no motion, but the smear is there.
-      knife.x = glide.x;
-      knife.y = glide.y;
-      while (glide) stepGlide(0.05);
+      finishStroke(); // no motion, but the smear is there
     }
     wake();
+  }
+
+  // The rest of the stroke at once.
+  function finishStroke() {
+    glide.hurried = true;
+    if (!knife.down) {
+      knife.x = glide.x;
+      knife.y = glide.y;
+    }
+    while (glide) stepGlide(0.05);
   }
 
   function stepGlide(dt) {
@@ -817,10 +831,10 @@
   function endStroke(g) {
     const p = palette();
     const wasLoose = STIR.needsMixing(p);
-    if (g.toTheEnd) STIR.evenOut(p);
-    else STIR.settle(p);
     glide = null;
     putKnifeDown();
+    if (g.toTheEnd) STIR.evenOut(p);
+    else STIR.settle(p);
     if (wasLoose && !STIR.needsMixing(p)) mixDone();
     else btnMix.setAttribute("aria-disabled", String(p.even));
   }

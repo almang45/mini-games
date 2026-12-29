@@ -198,12 +198,67 @@
     return now;
   }
 
-  function measure(m, box, stirred) {
+  // Paint narrower than its own outline would be a blot of ink. So only paint is drawn that a disc
+  // this wide (in spots, from its middle) fits into; the rest stays on the palette, unseen.
+  const DISC = 5;
+  const drawnFilm = new WeakMap(); // mix -> the spots left out
+  const toBare = new Float32Array(SIZE * SIZE);
+  const toDisc = new Float32Array(SIZE * SIZE);
+  // How far each spot in `box` is from the nearest one that is 0 already.
+  function distances(far, { left, right, top, bottom }) {
+    const near = (i, next, step) => { if (far[next] + step < far[i]) far[i] = far[next] + step; };
+    for (let y = top; y <= bottom; y++) {
+      for (let i = y * SIZE + left; i <= y * SIZE + right; i++) {
+        if (far[i] === 0) continue;
+        near(i, i - 1, 1);
+        near(i, i - SIZE, 1);
+        near(i, i - SIZE - 1, Math.SQRT2);
+        near(i, i - SIZE + 1, Math.SQRT2);
+      }
+    }
+    for (let y = bottom; y >= top; y--) {
+      for (let i = y * SIZE + right; i >= y * SIZE + left; i--) {
+        if (far[i] === 0) continue;
+        near(i, i + 1, 1);
+        near(i, i + SIZE, 1);
+        near(i, i + SIZE + 1, Math.SQRT2);
+        near(i, i + SIZE - 1, Math.SQRT2);
+      }
+    }
+  }
+
+  function findFilm(m, box) {
+    if (!drawnFilm.has(m)) drawnFilm.set(m, new Uint8Array(SIZE * SIZE));
+    const film = drawnFilm.get(m);
+    const { depth } = m;
+    const all = grown(box, 4 * DISC);
+    const each = (visit) => {
+      for (let y = all.top - 1; y <= all.bottom + 1; y++) {
+        for (let i = y * SIZE + all.left - 1; i <= y * SIZE + all.right + 1; i++) visit(i);
+      }
+    };
+    each((i) => { toBare[i] = depth[i] > 0 ? DISC + 1 : 0; });
+    distances(toBare, all);
+    each((i) => { toDisc[i] = toBare[i] > DISC ? 0 : DISC + 1; });
+    distances(toDisc, all);
+    const changed = grown(box, 2 * DISC + 1);
+    for (let y = changed.top; y <= changed.bottom; y++) {
+      for (let i = y * SIZE + changed.left; i <= y * SIZE + changed.right; i++) {
+        const thin = depth[i] > 0 && toDisc[i] > DISC ? 1 : 0;
+        if (thin === film[i]) continue;
+        film[i] = thin;
+        STIR.touch(m, i);
+      }
+    }
+    return film;
+  }
+
+  function measure(m, box, stirred, film) {
     const { depth, relief, era, top: paint } = m;
     const around = grown(box, 9);
     // Softened, cut at half and softened again: that rounds the outline and drops slivers of paint
     // too thin to have an inside.
-    soften(fill((i) => (depth[i] > 0 ? 1 : 0), grown(box, 15)), rough, grown(box, 15));
+    soften(fill((i) => (depth[i] > 0 && !film[i] ? 1 : 0), grown(box, 15)), rough, grown(box, 15));
     soften(rough, rounder, grown(box, 13));
     soften(rounder, rough, grown(box, 11));
     soften(fill((i) => clamp01((rough[i] - 0.5) * 4 + 0.5), around), mask, around);
@@ -255,9 +310,10 @@
   function drawPaint(ctx, m) {
     if (!m.dirty) return;
     const stirred = patches(m);
-    const box = grown(spread(m), 0);
+    const film = findFilm(m, grown(spread(m), 0));
+    const box = grown(spread(m), 0); // now with the film that came or went
     STIR.drawn(m);
-    measure(m, box, stirred);
+    measure(m, box, stirred, film);
     const w = ctx.canvas.width;
     if (!image || image.width !== w) {
       image = ctx.createImageData(w, w);

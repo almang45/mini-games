@@ -74,6 +74,7 @@
   const SQUEEZE = 2600;
   const DOLLOP_R = 0.2;
   const TRACE = 1e-6;
+  const THIN = 0.01; // the blade wipes thinner paint off the palette
 
   // The blade's working edge. One size for every amount of paint.
   const EDGE = 0.4;
@@ -98,6 +99,8 @@
   // rest may stay streaky, but the named color is clearly the one the child sees most of.
   const DONE_SHARE = 0.65;
   const LOOKS_LIKE = 0.07;
+  // Or when this much would be called by its name, in whatever shades.
+  const NAMED_SHARE = 0.85;
 
   function createMix() {
     return {
@@ -199,48 +202,44 @@
   }
 
   // Looks at all paint in sight: the share the knife has blended to about the whole recipe's color,
-  // and whether it leads: more of the paint looks like that color than like any other color with a
-  // name. Closely means a child would call it that; roughly, that no other name is nearer. A mix
-  // without a name leads with all paint that has none.
+  // the share that goes by the same name, and whether that color leads: more of the paint looks like
+  // it than like any other color with a name. A mix with a name leads with all paint that is nearest
+  // to that name. A mix without one leads with all paint that a child would not call by a name.
   function survey(m) {
-    if (!m.history.length) return { share: 0, leads: false };
+    if (!m.history.length) return { share: 0, shown: 0, leads: false };
     const { rgb: final } = m.eras[m.now];
-    const named = nearestNamed(final).distance <= MIX.MATCH_DISTANCE;
+    const own = nearestNamed(final);
+    const named = own.distance <= MIX.MATCH_DISTANCE;
     const paint = painter(m);
     const looks = new Map();
-    const roughly = new Map();
-    const closely = new Map();
-    const add = (areas, name) => areas.set(name, (areas.get(name) || 0) + 1);
-    const leads = (areas) => [...areas.values()].every((area) => area <= (areas.get("final") || 0));
+    const areas = new Map([["final", 0]]);
     let seen = 0;
     let blended = 0;
+    let called = 0;
     for (let i = 0; i < CELLS; i++) {
-      if (m.depth[i] <= 0) continue;
+      if (m.depth[i] <= TRACE) continue;
       seen++;
       const rgb = paint(m.top, i * KINDS, m.depth[i], m.era[i]);
       let look = looks.get(rgb);
       if (!look) {
         const far = MIX.distance(rgb, final);
         const other = nearestNamed(rgb);
-        look = {
-          alike: far <= LOOKS_LIKE,
-          close: Math.min(far, other.distance) <= MIX.MATCH_DISTANCE,
-          name: far <= other.distance ? "final" : other.named.id,
-        };
+        const lead = named ? other.named.id === own.named.id : far <= other.distance || other.distance > MIX.MATCH_DISTANCE;
+        look = { alike: far <= LOOKS_LIKE, name: lead ? "final" : other.named.id };
         looks.set(rgb, look);
       }
       if (look.alike && m.stirred[i]) blended++;
-      add(roughly, look.name);
-      if (look.close) add(closely, look.name);
-      else if (!named) add(closely, "final");
+      if (named && look.name === "final" && m.stirred[i]) called++;
+      areas.set(look.name, (areas.get(look.name) || 0) + 1);
     }
-    return { share: seen ? blended / seen : 0, leads: leads(closely) && (!named || leads(roughly)) };
+    const part = (count) => (seen ? count / seen : 0);
+    return { share: part(blended), shown: part(called), leads: Math.max(...areas.values()) === areas.get("final") };
   }
 
   const blend = (m) => survey(m).share;
   function isBlended(m) {
-    const { share, leads } = survey(m);
-    return share >= DONE_SHARE && leads;
+    const { share, shown, leads } = survey(m);
+    return leads && (share >= DONE_SHARE || shown >= NAMED_SHARE);
   }
 
   // Finishes the mix once the paint itself is blended enough; true only at that moment.
@@ -558,6 +557,13 @@
         deep += m.top[i * KINDS + k];
       }
       if (m.depth[i] > 0 || deep > 0) touch(m, i);
+      if (deep < THIN) {
+        for (let k = 0; k < KINDS; k++) {
+          m.blade[s * KINDS + k] += m.top[i * KINDS + k];
+          m.top[i * KINDS + k] = 0;
+        }
+        deep = 0;
+      }
       m.depth[i] = deep;
       m.stirred[i] = deep > 0 ? 1 : 0;
       m.era[i] = m.now;

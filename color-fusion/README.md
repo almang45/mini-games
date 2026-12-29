@@ -62,15 +62,17 @@ no pigment appears or gets lost. Each spot shows `mixRecipe()` of what lies ther
 so stirring everything well ends at the color of the whole recipe.
 
 - A mix is done when at least 65% of the paint in sight has been stirred and looks
-  like the whole recipe's color (`DONE_SHARE`, `LOOKS_LIKE`), and no other named
-  color covers more of the palette. It is then named, added to the book and compared
-  with the challenge, once. Streaks stay.
+  like the whole recipe's color (`DONE_SHARE`, `LOOKS_LIKE`), or at least 85% goes by
+  its name (`NAMED_SHARE`), and no other named color covers more of the palette. It
+  is then named, added to the book and compared with the challenge, once. Streaks
+  stay.
 - With clumsy strokes (back and forth, any direction, circles) that takes about 4
   short strokes for 2 squeezes, 5 for 6 and 8 for 12. The test prints the range. A
   short stroke is 0.8 of half the palette's width.
 - A tap drags the knife over the two places that need each other's paint most, so
-  tapping always gets a mix done, even on one and the same spot. On paint that is
-  even already it makes a short stroke around the tapped spot.
+  tapping always gets a mix done, even on one and the same spot. A quick next tap
+  finishes the stroke of the last one at once. On paint that is even already it makes
+  a short stroke around the tapped spot.
 - **Aduk** keeps its promise: if the child leaves, turns the device or adds paint
   while it works, that palette is evened out at once and named when it is in sight.
   **Ups**, **Kosongkan** and a new level cancel it.
@@ -87,7 +89,9 @@ so stirring everything well ends at the color of the whole recipe.
 `js/paint.js` draws those spots in the style of the tubes: an ink outline, flat colors
 and flat steps of light and shade. It finds their borders for every pixel of the
 screen, so they are as sharp as the SVG art. Only the part that changed is drawn, and
-the animation loop stops as soon as nothing moves.
+the animation loop stops as soon as nothing moves. Paint narrower than its own outline
+is not drawn, so it can't become a blot of ink; its pigment stays on the palette and
+still counts.
 
 ## Project layout
 

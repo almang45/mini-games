@@ -36,7 +36,7 @@ function element(data) {
   }, data));
 }
 
-function startGame({ slowTubes = false } = {}) {
+function startGame({ slowTubes = false, stir = STIR } = {}) {
   const byId = {};
   const tabs = ["free", "challenge", "book"].map((mode) => element({ dataset: { mode } }));
   const made = [];
@@ -48,8 +48,10 @@ function startGame({ slowTubes = false } = {}) {
   let landing = null; // with `slowTubes`: what the tubes in the air do when they land
   let now = 0;
   let timerId = 0;
+  let touches = 0;
   const window = {
-    MIX, STIR,
+    MIX,
+    STIR: stir,
     PAINT: { KNIFE_BOX: { width: 1, height: 1, x: 0, y: 0 }, drawPaint() {}, drawPalette() {}, drawKnife() {} },
     KIDS: anything({
       translator: (strings) => (key, values) => strings.en[key].replace(/\{(\w+)\}/g, (_, name) => values[name]),
@@ -107,7 +109,7 @@ function startGame({ slowTubes = false } = {}) {
       for (const [id, timer] of [...timers]) if (timer.at <= now && timers.delete(id)) timer.fn();
     },
     tap(x, y) {
-      const at = { button: 0, pointerId: 1, clientX: x, clientY: y, preventDefault() {} };
+      const at = { button: 0, pointerId: ++touches, clientX: x, clientY: y, preventDefault() {} };
       byId.palette.on.pointerdown(at);
       byId.stage.on.pointerup(Object.assign({ type: "pointerup" }, at));
     },
@@ -155,6 +157,39 @@ const label = (game) => game.byId.mixName.textContent;
   for (let n = 0; n < 8 && game.byId.mixName.textContent !== "Green"; n++) { game.tap(100, 100); frames(game, 60); }
   ok("taps alone stir the paint until it has a name", label(game) === "Green", label(game));
   ok("and leave streaks for the mix button", game.byId.btnMix["aria-disabled"] === "false");
+}
+
+for (const pause of [100, 150, 250, 350]) {
+  for (const [count, most] of [[2, 6], [12, 16]]) {
+    const game = startGame();
+    for (let n = 0; n < count; n++) game.squeeze(["yellow", "blue", "red", "white"][n % (count === 2 ? 2 : 4)]);
+    frames(game, 60);
+    let taps = 0;
+    while (label(game) === "Mix the paint!" && taps < 40) {
+      game.tap(100, 100);
+      taps++;
+      frames(game, Math.round(pause / 16));
+    }
+    ok(count + " squeezes: a tap every " + pause + " ms gets the mix done", taps <= most, taps);
+  }
+}
+
+{
+  // Something goes wrong while a stroke ends: the error shows, and the knife still works after it.
+  let broken = false;
+  const settle = (m) => {
+    if (broken) throw new Error("broken");
+    return STIR.settle(m);
+  };
+  const game = startGame({ stir: Object.assign({}, STIR, { settle }) });
+  game.squeeze("yellow");
+  game.squeeze("blue");
+  frames(game, 60);
+  broken = true;
+  assert.throws(() => game.tap(100, 100), /broken/);
+  broken = false;
+  for (let n = 0; n < 8 && label(game) !== "Green"; n++) { game.tap(100, 100); frames(game, 60); }
+  ok("an error doesn't leave the knife stuck", label(game) === "Green", label(game));
 }
 
 // ---- the mix button, interrupted -------------------------------------------------------------------
