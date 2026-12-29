@@ -55,13 +55,10 @@ const cell = (x, y) => Math.floor((y / SPAN + 1) * SIZE / 2) * SIZE + Math.floor
 const area = (m) => m.depth.reduce((sum, d) => sum + (d > 0), 0);
 const picture = (m) => [m.top, m.under, m.depth, m.relief, m.stirred, m.blade].map((a) => a.slice());
 const same = (a, b) => a.every((layer, n) => layer.every((v, i) => v === b[n][i]));
-const colorAt = (m, x, y) => STIR.painter(m)(m.top, cell(x, y) * KINDS, m.depth[cell(x, y)]);
-const showsOnly = (m, rgb) => {
-  const paint = STIR.painter(m);
-  return m.depth.every((d, i) => d <= 0 || MIX.distance(paint(m.top, i * KINDS, d), rgb) < 0.001);
-};
+const colorAt = (m, x, y) => STIR.colorAt(m, cell(x, y));
+const showsOnly = (m, rgb) => m.depth.every((d, i) => d <= 0 || MIX.distance(STIR.colorAt(m, i), rgb) < 0.001);
 
-ok("an emptied palette is drawn anew", STIR.createMix().dirty !== null);
+ok("an emptied palette is drawn anew", STIR.createMix().dirty);
 
 // ---- no knife, no mixing --------------------------------------------------------------------
 
@@ -103,13 +100,12 @@ for (const [count, set] of Object.entries(SETS)) {
   const [a, b] = [STIR.spotFor(0), STIR.spotFor(1)];
   drag(m, [a.x, a.y], [b.x, b.y]);
   const seen = new Set();
-  m.depth.forEach((d, i) => { if (d > 0) seen.add(STIR.painter(m)(m.top, i * KINDS, d).join()); });
+  m.depth.forEach((d, i) => { if (d > 0) seen.add(STIR.colorAt(m, i).join()); });
   ok("one stroke leaves marbled paint", seen.size > 5, seen.size);
   for (let n = 0; n < 20; n++) drag(m, ...along(STIR.wholeStroke(m)));
   const final = MIX.mixRecipe(m.recipe);
-  const paint = STIR.painter(m);
   let far = 0;
-  m.depth.forEach((d, i) => { if (d > 0 && MIX.distance(paint(m.top, i * KINDS, d), final) > 0.05) far++; });
+  m.depth.forEach((d, i) => { if (d > 0 && MIX.distance(STIR.colorAt(m, i), final) > 0.05) far++; });
   ok("stirring everything ends at the recipe's color", far < area(m) * 0.02, far / area(m));
 }
 
@@ -175,9 +171,10 @@ for (const [count, set] of Object.entries(SETS)) {
 
 {
   const m = mixWith("yellow", "blue");
+  const rnd = random(11);
   let told = 0;
   for (let n = 0; n < 12; n++) {
-    drag(m, [-0.3, 0.1 - n % 3 * 0.1], [0.3, n % 3 * 0.1 - 0.1]);
+    drag(m, ...CLUMSY["any direction"](n, REACH[2], rnd));
     if (STIR.settle(m)) {
       told++;
       const final = MIX.mixRecipe(m.recipe);
@@ -247,17 +244,117 @@ for (const spotOf of [STIR.spotFor, () => ({ x: 0, y: 0 })]) {
   drag(m, [-0.4, 0], [0.4, 0]);
   STIR.undo(m);
   const seen = new Set();
-  m.depth.forEach((d, i) => { if (d > 0) seen.add(STIR.painter(m)(m.top, i * KINDS, d).join()); });
+  m.depth.forEach((d, i) => { if (d > 0) seen.add(STIR.colorAt(m, i).join()); });
   ok("Ups takes smeared red out and leaves the rest uneven", conserved(m) && STIR.needsMixing(m) && seen.size > 5, [amounts(m), seen.size]);
+}
+
+// Stirs with clumsy strokes until the mix is done; taps help out if that takes long.
+function stirUntilDone(m, strokeOf, rnd) {
+  const reach = 0.27 + 0.035 * m.history.length;
+  for (let n = 0; !STIR.settle(m) && n < 60; n++) {
+    drag(m, ...(n < 25 ? strokeOf(n, reach, rnd) : along(STIR.tapStroke(m, { x: 0.1, y: 0.1 }))));
+  }
+  return m;
+}
+
+const nearest = new Map(); // by the color's array, which stir.js shares between spots
+
+// How many spots show each named color: by the nearest name, or only what a level would accept.
+function namesSeen(m, within) {
+  const seen = {};
+  m.depth.forEach((d, i) => {
+    if (d <= 0) return;
+    const rgb = STIR.colorAt(m, i);
+    if (!nearest.has(rgb)) nearest.set(rgb, MIX.nearestNamed(rgb));
+    const { named, distance } = nearest.get(rgb);
+    if (distance <= within) seen[named.id] = (seen[named.id] || 0) + 1;
+  });
+  return seen;
+}
+const mostSeen = (m, within) => (Object.entries(namesSeen(m, within)).sort((a, b) => b[1] - a[1])[0] || [])[0];
+const showsMostly = (m, id) => mostSeen(m, Infinity) === id && mostSeen(m, MIX.MATCH_DISTANCE) === id;
+
+{
+  // Every level, also with twice the paint, squeezed in any order and stirred in different ways.
+  const rnd = random(77);
+  const wrong = [];
+  let wins = 0;
+  for (const { target } of MIX.LEVELS) {
+    for (const times of [1, 2]) {
+      const set = MIX.PIGMENTS.flatMap((p) => Array(target.recipe[p] * times).fill(p));
+      if (set.length > MIX.MAX_DROPS) continue;
+      for (const [way, strokeOf] of Object.entries(CLUMSY)) {
+        const order = set.map((p) => [rnd(), p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+        const m = stirUntilDone(mixWith(...order), strokeOf, rnd);
+        wins++;
+        if (!m.done || !showsMostly(m, target.id)) wrong.push([target.id, times, way, m.done, namesSeen(m, Infinity)]);
+      }
+    }
+  }
+  ok("a level is won only while the palette shows its color most, " + wins + " wins", wins > 100 && !wrong.length, wrong);
+}
+
+{
+  // Purple that the palette hardly shows must not be named after Ups.
+  let tested = 0;
+  for (const seed of [11, 108, 205]) {
+    for (const strokeOf of Object.values(CLUMSY)) {
+      const m = stirUntilDone(mixWith("blue", "red", "red"), strokeOf, random(seed));
+      STIR.undo(m);
+      ok("after Ups a mix is done only if it shows its color", conserved(m) && (!m.done || showsMostly(m, "purple")), namesSeen(m, Infinity));
+      if (m.done) continue;
+      tested++;
+      stirUntilDone(m, strokeOf, random(seed));
+      ok("and stirring on gets it done", m.done && showsMostly(m, "purple"));
+    }
+  }
+  ok("Ups in a marbled finished mix asks for more stirring", tested > 0, tested);
+}
+
+{
+  // Red stirred into a finished purple and taken out again takes some of the purple's red along.
+  let changed = 0;
+  for (const seed of [11, 108, 205, 302, 399, 496]) {
+    const rnd = random(seed);
+    const stroke = (n, reach) => CLUMSY["any direction"](n, reach, rnd);
+    const m = stirUntilDone(mixWith("blue", "red"), stroke, rnd);
+    STIR.squeeze(m, "red", { x: 0.15, y: 0 });
+    STIR.grow(m, 1);
+    drag(m, ...stroke(0, 0.4));
+    STIR.undo(m);
+    ok("a stirred squeeze doesn't leave the old name behind", !m.done || (STIR.blend(m) >= 0.65 && showsMostly(m, "purple")), namesSeen(m, Infinity));
+    if (!m.done) changed++;
+  }
+  ok("some of these need stirring again", changed > 0, changed);
 }
 
 {
   const m = mixWith("yellow", "blue", "blue");
-  drag(m, ...along(STIR.wholeStroke(m)));
   STIR.evenOut(m);
   STIR.undo(m);
-  ok("Ups in a finished mix keeps it finished", STIR.isMixed(m) && conserved(m) && showsOnly(m, MIX.NAMED_BY_ID.green.rgb));
+  ok("so it does in an even mix that has another color without the squeeze", conserved(m) && m.done === showsMostly(m, "green"));
   ok("nothing to take off an empty palette", STIR.undo(STIR.createMix()) === null);
+}
+
+// ---- paint added to an even mix, and taps on one ---------------------------------------------------------
+
+{
+  const m = mixWith("red", "yellow", "white", "blue", "red"); // fifths, which rounding would change
+  STIR.evenOut(m);
+  const before = Array.from(m.depth, (d, i) => (d > 0 ? STIR.colorAt(m, i).join() : ""));
+  const depth = m.depth.slice();
+  STIR.squeeze(m, "white", { x: 0.3, y: 0 });
+  STIR.grow(m, 1);
+  const shifted = m.depth.reduce((sum, d, i) => sum + (d > 0 && d === depth[i] && STIR.colorAt(m, i).join() !== before[i]), 0);
+  ok("new paint doesn't change the shade of the old", shifted === 0, shifted);
+}
+
+for (const m of [mixWith("red"), mixWith(...SETS[6])]) {
+  STIR.evenOut(m);
+  for (const [x, y] of [[0, 0], [0.3, 0.2], [-0.5, 0.4]]) {
+    const points = STIR.tapStroke(m, { x, y });
+    ok("a tap on even paint strokes around that spot", points.length > 1 && points.every((p) => Math.hypot(p.x - x, p.y - y) < 0.3 && Math.hypot(p.x, p.y) <= STIR.PAINT_AREA), points);
+  }
 }
 
 // ---- limits, the knife and the palette ---------------------------------------------------------------

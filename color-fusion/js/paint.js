@@ -22,6 +22,10 @@
   const GLOSS = 0.3;
   const SHADED = 0.16;
   const SEAM = 0.13;
+  const LINE = 0.36; // half the width of the line, in steps of `edge`
+  // How far around changed paint it can look different too: from softening, and below it the shadow.
+  const REACH = 11;
+  const BELOW = 13;
   const SHADOW = 3; // spots; the hard shadow the paint casts on the palette
 
   // ---- the paint --------------------------------------------------------------------------
@@ -40,8 +44,12 @@
   // between colors are smooth lines at any screen resolution.
   const shares = Array.from({ length: KINDS - 1 }, field);
   const weight = field();
-  const mixed = field();
-  const seams = field(); // the ink line around paint the knife hasn't touched
+  const painted = field();
+  const eraAt = new Uint16Array(SIZE * SIZE);
+  // The ink lines around paint the knife hasn't touched. Where it meets stirred paint the line runs
+  // where `edge` is a half; between two dollops `seams` holds it.
+  const edge = field(); // 0 in untouched paint, 1 in stirred paint
+  const seams = field();
   // One row of each, stretched over the height of a pixel row.
   const rows = Array.from({ length: 12 }, () => new Float32Array(SIZE));
   const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -87,7 +95,7 @@
   }
 
   // Colors of mixed paint by its rounded shares, packed as pixels.
-  const { STEPS } = STIR;
+  const { STEPS, ALIKE } = STIR;
   const packed = new Uint32Array(Math.pow(STEPS + 1, KINDS - 1));
   const pack = (rgb) => (255 << 24 | rgb[2] << 16 | rgb[1] << 8 | rgb[0]) >>> 0;
   function colorFor(key) {
@@ -102,37 +110,102 @@
     return packed[key];
   }
 
-  function measureMixed(m, around) {
-    const { depth, stirred, top: paint } = m;
+  function measureMixed(m, around, stirred) {
+    const { depth, top: paint } = m;
     const wider = grown(around, 2);
+    const widest = grown(around, 4);
     soften(stirred, halfway, wider);
     soften(halfway, weight, around);
     shares.forEach((share, k) => {
       soften(fill((i) => (stirred[i] ? paint[i * KINDS + k] / depth[i] : 0), wider), halfway, wider);
       soften(halfway, share, around);
     });
-    // Untouched paint gets its line only where it is more than a sliver: it goes on for a few spots.
-    const untouched = (i, on) => !stirred[i] && depth[i + on] > 0 && !stirred[i + on];
-    const differs = (i, j) => !(stirred[i] && stirred[j]) && depth[i] > 0 && depth[j] > 0 && (untouched(i, (i - j) * 5) || untouched(j, (j - i) * 5)) &&
-      Math.abs(tones[0][i] - tones[0][j]) + Math.abs(tones[1][i] - tones[1][j]) + Math.abs(tones[2][i] - tones[2][j]) > 60;
-    soften(fill((i) => (differs(i, i + 1) || differs(i, i + SIZE) ? 1 : 0), grown(around, -3)), seams, grown(around, -3));
+    soften(fill((i) => (depth[i] > 0 ? 1 : 0), widest), halfway, wider);
+    soften(halfway, painted, around);
     for (let y = around.top; y <= around.bottom; y++) {
-      for (let x = around.left; x <= around.right; x++) {
-        const i = y * SIZE + x;
-        mixed[i] = weight[i] > 0 && (stirred[i] || depth[i] <= 0) ? 1 : 0;
+      for (let i = y * SIZE + around.left; i <= y * SIZE + around.right; i++) {
         if (weight[i] > 0) for (const share of shares) share[i] /= weight[i];
+      }
+    }
+    // Softened, cut and softened again, like the outline: smooth, and without lines around slivers.
+    const inner = grown(around, -2);
+    soften(fill((i) => (painted[i] > 0 ? clamp01((weight[i] / painted[i] - 0.5) * 4 + 0.5) : 0), inner), halfway, inner);
+    soften(fill((i) => (painted[i] > 0 ? 1 : 0), inner), edge, inner);
+    const differs = (i, j) => !stirred[i] && !stirred[j] && depth[i] > 0 && depth[j] > 0 &&
+      Math.abs(tones[0][i] - tones[0][j]) + Math.abs(tones[1][i] - tones[1][j]) + Math.abs(tones[2][i] - tones[2][j]) > 60;
+    soften(fill((i) => (differs(i, i + 1) || differs(i, i + SIZE) ? 1 : 0), inner), seams, inner);
+    for (let y = inner.top; y <= inner.bottom; y++) {
+      for (let i = y * SIZE + inner.left; i <= y * SIZE + inner.right; i++) {
+        edge[i] = edge[i] > 0 ? halfway[i] / edge[i] : 0;
       }
     }
   }
 
-  function measure(m, box) {
-    const { depth, relief, top: paint } = m;
-    const around = grown(box, 8);
+  // Untouched paint has an ink line all around it or, once only crumbs are left, none at all: this
+  // finds the patches big enough for one. The rest is drawn like stirred paint. So is all the paint
+  // when it has one color only.
+  const CORE = 4; // a patch counts where paint is untouched this far around
+  const PATCH = 40; // such spots a patch needs
+  const drawnAs = new WeakMap(); // mix -> which of its spots are drawn as stirred, now and before
+  // Untouched paint as runs: stretches of a row, each with the patch it belongs to.
+  const RUNS = SIZE * SIZE / 2;
+  const runFrom = new Int32Array(RUNS);
+  const runTo = new Int32Array(RUNS);
+  const patchOf = new Int32Array(RUNS);
+  const core = new Int32Array(RUNS);
+  function patches(m) {
+    const { depth, stirred } = m;
+    const [now, before] = drawnAs.get(m) || [new Uint8Array(SIZE * SIZE), new Uint8Array(SIZE * SIZE)];
+    drawnAs.set(m, [before, now]);
+    const alone = new Set(m.history).size < 2;
+    const root = (n) => {
+      while (patchOf[n] !== n) n = patchOf[n];
+      return n;
+    };
+    let runs = 0;
+    let above = 0; // the first run of the row above
+    for (let y = 10; y < SIZE - 10; y++) {
+      const rowStart = runs;
+      for (let i = y * SIZE + 10; i < (y + 1) * SIZE - 10; i++) {
+        now[i] = depth[i] > 0 ? 1 : 0;
+        if (alone || !now[i] || stirred[i]) continue;
+        const n = runs++;
+        const from = i;
+        while (depth[i] > 0 && !stirred[i]) now[i++] = 0;
+        runFrom[n] = from;
+        runTo[n] = i - 1;
+        patchOf[n] = n;
+        core[n] = 0;
+        for (let c = from + CORE; c < i - CORE; c++) {
+          const [up, down] = [c - CORE * SIZE, c + CORE * SIZE];
+          if (depth[up] > 0 && !stirred[up] && depth[down] > 0 && !stirred[down]) core[n]++;
+        }
+        while (above < rowStart && runTo[above] + SIZE < from) above++;
+        for (let u = above; u < rowStart && runFrom[u] + SIZE < i; u++) {
+          const [a, b] = [root(u), root(n)];
+          if (a === b) continue;
+          patchOf[b] = a;
+          core[a] += core[b];
+        }
+        i--; // the loop moves on to the spot that ended the run
+      }
+      above = rowStart;
+    }
+    for (let n = 0; n < runs; n++) {
+      if (core[root(n)] < PATCH) now.fill(1, runFrom[n], runTo[n] + 1);
+    }
+    for (let i = 0; i < now.length; i++) if (now[i] !== before[i]) STIR.touch(m, i);
+    return now;
+  }
+
+  function measure(m, box, stirred) {
+    const { depth, relief, era, top: paint } = m;
+    const around = grown(box, 9);
     // Softened, cut at half and softened again: that rounds the outline and drops slivers of paint
     // too thin to have an inside.
-    soften(fill((i) => (depth[i] > 0 ? 1 : 0), grown(box, 14)), rough, grown(box, 14));
-    soften(rough, rounder, grown(box, 12));
-    soften(rounder, rough, grown(box, 10));
+    soften(fill((i) => (depth[i] > 0 ? 1 : 0), grown(box, 15)), rough, grown(box, 15));
+    soften(rough, rounder, grown(box, 13));
+    soften(rounder, rough, grown(box, 11));
     soften(fill((i) => clamp01((rough[i] - 0.5) * 4 + 0.5), around), mask, around);
     soften(relief, halfway, grown(around, 2));
     soften(halfway, ridges, around);
@@ -143,42 +216,75 @@
         // Light from the top left: slopes facing it shine, slopes facing away fall into shade.
         slope[i] = mask[i] > 0 ? ridges[i + SIZE + 1] - ridges[i - SIZE - 1] : 0;
         const from = depth[i] > 0 || mask[i] < 0.2 ? i : nextTo(depth, i);
-        const rgb = depth[from] > 0 ? paintOf(paint, from * KINDS, depth[from]) : null;
+        const rgb = depth[from] > 0 ? paintOf(paint, from * KINDS, depth[from], era[from]) : null;
+        eraAt[i] = era[from];
         tones[0][i] = rgb ? rgb[0] : INK_R;
         tones[1][i] = rgb ? rgb[1] : INK_G;
         tones[2][i] = rgb ? rgb[2] : INK_B;
       }
     }
-    measureMixed(m, around);
+    measureMixed(m, around, stirred);
   }
+
+  // The spots of each row that may look different: those that changed and those around them.
+  const first = new Int16Array(SIZE);
+  const last = new Int16Array(SIZE);
+  function spread(m) {
+    const box = { left: SIZE, right: -1, top: SIZE, bottom: -1 };
+    first.fill(SIZE);
+    last.fill(-1);
+    for (let y = 0; y < SIZE; y++) {
+      if (m.to[y] < 0) continue;
+      box.left = Math.min(box.left, m.from[y]);
+      box.right = Math.max(box.right, m.to[y]);
+      box.top = Math.min(box.top, y);
+      box.bottom = y;
+      for (let near = Math.max(0, y - REACH); near <= Math.min(SIZE - 1, y + BELOW); near++) {
+        first[near] = Math.min(first[near], Math.max(10, m.from[y] - REACH));
+        last[near] = Math.max(last[near], Math.min(SIZE - 11, m.to[y] + REACH));
+      }
+    }
+    return box;
+  }
+
+  // The picture of the paint, kept so that only what changed is drawn again.
+  let image = null;
+  let px = null;
 
   // Draws what changed since the last time; `ctx` belongs to a square canvas of any size.
   function drawPaint(ctx, m) {
     if (!m.dirty) return;
-    const box = grown(m.dirty, 0);
-    m.dirty = null;
-    measure(m, box);
-    const width = ctx.canvas.width;
-    const scale = width / SIZE; // pixels per spot
-    const area = grown(box, 9 + SHADOW);
+    const stirred = patches(m);
+    const box = grown(spread(m), 0);
+    STIR.drawn(m);
+    measure(m, box, stirred);
+    const w = ctx.canvas.width;
+    if (!image || image.width !== w) {
+      image = ctx.createImageData(w, w);
+      px = new Uint32Array(image.data.buffer);
+    }
+    const scale = w / SIZE; // pixels per spot
+    const area = grown(box, BELOW);
     const x0 = Math.floor(area.left * scale);
     const y0 = Math.floor(area.top * scale);
-    const w = Math.min(width, Math.ceil((area.right + 1) * scale)) - x0;
-    const h = Math.min(width, Math.ceil((area.bottom + 1) * scale)) - y0;
-    const image = ctx.createImageData(w, h);
-    const px = new Uint32Array(image.data.buffer);
-    const [maskRow, shadowRow, slopeRow, redRow, greenRow, blueRow, mixedRow, seamRow, ...shareRows] = rows;
-    const count = Math.max(1, m.history.length);
-    const wanted = MIX.PIGMENTS.map((p) => m.recipe[p] / count);
-    const final = pack(MIX.mixRecipe(m.recipe) || [INK_R, INK_G, INK_B]);
+    const x1 = Math.min(w, Math.ceil((area.right + 1) * scale));
+    const y1 = Math.min(w, Math.ceil((area.bottom + 1) * scale));
+    const [maskRow, shadowRow, slopeRow, redRow, greenRow, blueRow, edgeRow, seamRow, ...shareRows] = rows;
+    const wanted = Float32Array.from(m.eras.flatMap((era) => era.shares));
+    const exact = m.eras.map((era) => pack(era.rgb));
     const crisp = scale / MASK_SLOPE;
     const step = scale * 5; // softens the edge of a light or shade over about a pixel
-    for (let y = 0; y < h; y++) {
-      const gy = (y + y0 + 0.5) / scale - 0.5;
+    for (let y = y0; y < y1; y++) {
+      const row = Math.floor((y + 0.5) / scale);
+      const from = Math.floor(first[row] * scale);
+      const to = Math.min(w, Math.ceil((last[row] + 1) * scale));
+      if (to <= from) continue;
+      px.fill(0, y * w + from, y * w + to);
+      const gy = (y + 0.5) / scale - 0.5;
       const cy = Math.floor(gy);
       const fy = gy - cy;
       let any = false;
-      for (let x = area.left - 1; x <= area.right + 1; x++) {
+      for (let x = first[row] - 1; x <= last[row] + 1; x++) {
         const i = cy * SIZE + x;
         const j = i + SIZE;
         const s = i - SHADOW * SIZE - 1;
@@ -190,7 +296,7 @@
         redRow[x] = tones[0][i] + (tones[0][j] - tones[0][i]) * fy;
         greenRow[x] = tones[1][i] + (tones[1][j] - tones[1][i]) * fy;
         blueRow[x] = tones[2][i] + (tones[2][j] - tones[2][i]) * fy;
-        mixedRow[x] = mixed[i] + (mixed[j] - mixed[i]) * fy;
+        edgeRow[x] = edge[i] + (edge[j] - edge[i]) * fy;
         seamRow[x] = seams[i] + (seams[j] - seams[i]) * fy;
         for (let k = 0; k < KINDS - 1; k++) {
           // Paint without mixed paint around it has no shares to blend with.
@@ -200,8 +306,9 @@
         }
       }
       if (!any) continue;
-      for (let x = 0; x < w; x++) {
-        const gx = (x + x0 + 0.5) / scale - 0.5;
+      const nearRow = (fy < 0.5 ? cy : cy + 1) * SIZE;
+      for (let x = from; x < to; x++) {
+        const gx = (x + 0.5) / scale - 0.5;
         const c = Math.floor(gx);
         const f = gx - c;
         const m0 = maskRow[c] + (maskRow[c + 1] - maskRow[c]) * f;
@@ -219,16 +326,18 @@
           let pr;
           let pg;
           let pb;
-          if (mixedRow[c] + (mixedRow[c + 1] - mixedRow[c]) * f >= 0.5) {
+          const e = edgeRow[c] + (edgeRow[c + 1] - edgeRow[c]) * f;
+          if (e >= 0.5) {
+            const era = eraAt[nearRow + (f < 0.5 ? c : c + 1)];
             let key = 0;
             let same = true;
             for (let k = 0; k < KINDS - 1; k++) {
               const a = shareRows[k][c];
               const share = a + (shareRows[k][c + 1] - a) * f;
               key = key * (STEPS + 1) + Math.round(share * STEPS);
-              if (Math.abs(share - wanted[k]) > STIR.ALIKE) same = false;
+              if (Math.abs(share - wanted[era * KINDS + k]) > ALIKE) same = false;
             }
-            const color = same ? final : packed[key] || colorFor(key);
+            const color = same ? exact[era] : packed[key] || colorFor(key);
             pr = color & 255;
             pg = color >> 8 & 255;
             pb = color >> 16 & 255;
@@ -249,8 +358,8 @@
             pg += (INK_G - pg) * shade;
             pb += (INK_B - pb) * shade;
           }
-          const seam = clamp01((seamRow[c] + (seamRow[c + 1] - seamRow[c]) * f - SEAM) * scale * 5 + 0.5);
-          paint *= 1 - seam;
+          if (e > 0 && e < 1) paint *= 1 - clamp01((LINE - Math.abs(e - 0.5)) * scale * 3 + 0.5);
+          if (e < 0.5) paint *= 1 - clamp01((seamRow[c] + (seamRow[c + 1] - seamRow[c]) * f - SEAM) * scale * 5 + 0.5);
           r += (pr - r) * paint;
           g += (pg - g) * paint;
           b += (pb - b) * paint;
@@ -259,7 +368,7 @@
         px[y * w + x] = (Math.round(alpha * 255) << 24 | b << 16 | g << 8 | r) >>> 0;
       }
     }
-    ctx.putImageData(image, x0, y0);
+    ctx.putImageData(image, 0, 0, x0, y0, x1 - x0, y1 - y0);
   }
 
   // ---- the palette ------------------------------------------------------------------------

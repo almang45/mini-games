@@ -80,8 +80,8 @@
   const HALF_EDGE = EDGE / 2;
   // Places along the edge that each carry their own paint, so a stroke leaves streaks.
   const SLOTS = 32;
-  // How far the knife spreads paint. Tuned in js/test/stir.test.js with clumsy strokes: about 2
-  // to 4 short ones for 2 squeezes and around 8 for 12.
+  // How far the knife spreads paint. Tuned in js/test/stir.test.js with clumsy strokes: about 4
+  // short ones for 2 squeezes, 5 for 6 and around 8 for 12.
   const HOLD = 0.2; // the part of all paint the blade can carry
   const TAKE = 0.5; // the part of the paint under the edge that it swaps with the blade's
   const FILM = 0.42; // how deep a layer it leaves on the bare palette
@@ -110,12 +110,20 @@
       depth: new Float32Array(CELLS), // all paint in sight, 0 on the bare palette
       relief: new Float32Array(CELLS), // ridges, for drawing only
       stirred: new Uint8Array(CELLS),
+      // Each spot keeps looking as it did when it was last touched, also when new paint elsewhere
+      // changes the recipe: `era` is the number of the recipe it was colored for.
+      era: new Uint16Array(CELLS),
+      eras: [],
+      now: 0,
       blade: new Float32Array(SLOTS * KINDS),
       dry: new Uint8Array(SLOTS),
       dollops: [], // the squeezes, each with what it covered
       traveled: 0,
       unpressed: 0,
-      dirty: { left: 0, top: 0, right: SIZE - 1, bottom: SIZE - 1 }, // what changed since it was drawn
+      // What changed since it was drawn: the first and last spot of each row.
+      dirty: true,
+      from: new Int16Array(SIZE).fill(0),
+      to: new Int16Array(SIZE).fill(SIZE - 1),
     };
   }
 
@@ -123,14 +131,23 @@
   const isMixed = (m) => m.history.length > 0 && m.done;
   const hasOnePigment = (m) => MIX.PIGMENTS.filter((p) => m.recipe[p] > 0).length === 1;
 
-  function markDirty(m, left, top, right, bottom) {
-    const d = m.dirty;
-    m.dirty = d ? {
-      left: Math.min(d.left, left), top: Math.min(d.top, top),
-      right: Math.max(d.right, right), bottom: Math.max(d.bottom, bottom),
-    } : { left, top, right, bottom };
+  function touch(m, i) {
+    const y = Math.floor(i / SIZE);
+    const x = i - y * SIZE;
+    if (x < m.from[y]) m.from[y] = x;
+    if (x > m.to[y]) m.to[y] = x;
+    m.dirty = true;
   }
-  const redraw = (m) => markDirty(m, 0, 0, SIZE - 1, SIZE - 1);
+  function redraw(m) {
+    m.from.fill(0);
+    m.to.fill(SIZE - 1);
+    m.dirty = true;
+  }
+  function drawn(m) {
+    m.from.fill(SIZE);
+    m.to.fill(-1);
+    m.dirty = false;
+  }
 
   // ---- colors -----------------------------------------------------------------------------
 
@@ -154,45 +171,81 @@
     return rgb;
   }
 
-  // A color per spot for the current recipe: paint that has the recipe's shares shows exactly
-  // the recipe's color, without the rounding above.
-  function painter(m) {
-    const count = Math.max(1, m.history.length);
+  // The recipe changed: paint that is touched from now on is colored for the new one.
+  function startEra(m) {
+    const count = m.history.length;
     const shares = MIX.PIGMENTS.map((p) => m.recipe[p] / count);
-    const final = MIX.mixRecipe(m.recipe);
-    return (amounts, at, sum) => {
+    m.now = m.eras.findIndex((era) => era.shares.every((v, k) => v === shares[k]));
+    if (m.now < 0) m.now = m.eras.push({ shares, rgb: MIX.mixRecipe(m.recipe) }) - 1;
+  }
+
+  // The color of paint: with the shares of the recipe it belongs to it shows exactly that recipe's
+  // color, without the rounding above.
+  function painter(m) {
+    return (amounts, at, sum, era = m.now) => {
+      const { shares, rgb } = m.eras[era];
       for (let k = 0; k < KINDS; k++) {
         if (Math.abs(amounts[at + k] / sum - shares[k]) > ALIKE) return colorOf(amounts, at);
       }
-      return final;
+      return rgb;
     };
   }
+  const colorAt = (m, i) => painter(m)(m.top, i * KINDS, m.depth[i], m.era[i]);
 
-  // The share of the paint in sight that the knife has blended to the whole recipe's color.
-  function blend(m) {
-    const final = MIX.mixRecipe(m.recipe);
+  const nearest = new Map();
+  function nearestNamed(rgb) {
+    if (!nearest.has(rgb)) nearest.set(rgb, MIX.nearestNamed(rgb));
+    return nearest.get(rgb);
+  }
+
+  // Looks at all paint in sight: the share the knife has blended to about the whole recipe's color,
+  // and whether it leads: more of the paint looks like that color than like any other color with a
+  // name. Closely means a child would call it that; roughly, that no other name is nearer. A mix
+  // without a name leads with all paint that has none.
+  function survey(m) {
+    if (!m.history.length) return { share: 0, leads: false };
+    const { rgb: final } = m.eras[m.now];
+    const named = nearestNamed(final).distance <= MIX.MATCH_DISTANCE;
     const paint = painter(m);
-    const alike = new Map();
+    const looks = new Map();
+    const roughly = new Map();
+    const closely = new Map();
+    const add = (areas, name) => areas.set(name, (areas.get(name) || 0) + 1);
+    const leads = (areas) => [...areas.values()].every((area) => area <= (areas.get("final") || 0));
     let seen = 0;
     let blended = 0;
     for (let i = 0; i < CELLS; i++) {
       if (m.depth[i] <= 0) continue;
       seen++;
-      if (!m.stirred[i]) continue;
-      const rgb = paint(m.top, i * KINDS, m.depth[i]);
-      let same = alike.get(rgb);
-      if (same === undefined) {
-        same = MIX.distance(rgb, final) <= LOOKS_LIKE;
-        alike.set(rgb, same);
+      const rgb = paint(m.top, i * KINDS, m.depth[i], m.era[i]);
+      let look = looks.get(rgb);
+      if (!look) {
+        const far = MIX.distance(rgb, final);
+        const other = nearestNamed(rgb);
+        look = {
+          alike: far <= LOOKS_LIKE,
+          close: Math.min(far, other.distance) <= MIX.MATCH_DISTANCE,
+          name: far <= other.distance ? "final" : other.named.id,
+        };
+        looks.set(rgb, look);
       }
-      if (same) blended++;
+      if (look.alike && m.stirred[i]) blended++;
+      add(roughly, look.name);
+      if (look.close) add(closely, look.name);
+      else if (!named) add(closely, "final");
     }
-    return seen ? blended / seen : 0;
+    return { share: seen ? blended / seen : 0, leads: leads(closely) && (!named || leads(roughly)) };
+  }
+
+  const blend = (m) => survey(m).share;
+  function isBlended(m) {
+    const { share, leads } = survey(m);
+    return share >= DONE_SHARE && leads;
   }
 
   // Finishes the mix once the paint itself is blended enough; true only at that moment.
   function settle(m) {
-    if (!needsMixing(m) || (!hasOnePigment(m) && blend(m) < DONE_SHARE)) return false;
+    if (!needsMixing(m) || (!hasOnePigment(m) && !isBlended(m))) return false;
     m.done = true;
     return true;
   }
@@ -211,7 +264,7 @@
       }
     }
     const was = { top: new Float32Array(cells.length * KINDS), under: new Float32Array(cells.length * KINDS),
-      depth: new Float32Array(cells.length), relief: new Float32Array(cells.length), stirred: new Uint8Array(cells.length) };
+      depth: new Float32Array(cells.length), relief: new Float32Array(cells.length), stirred: new Uint8Array(cells.length), era: new Uint16Array(cells.length) };
     cells.forEach((i, n) => {
       for (let k = 0; k < KINDS; k++) {
         was.top[n * KINDS + k] = m.top[i * KINDS + k];
@@ -220,8 +273,9 @@
       was.depth[n] = m.depth[i];
       was.relief[n] = m.relief[i];
       was.stirred[n] = m.stirred[i];
+      was.era[n] = m.era[i];
     });
-    return { cells, was, box: { left: Math.floor(cx) - reach, right: Math.ceil(cx) + reach, top: Math.floor(cy) - reach, bottom: Math.ceil(cy) + reach } };
+    return { cells, was };
   }
 
   function putBack(m, dollop, n) {
@@ -234,6 +288,8 @@
     m.depth[i] = was.depth[n];
     m.relief[i] = was.relief[n];
     m.stirred[i] = was.stirred[n];
+    m.era[i] = was.era[n];
+    touch(m, i);
   }
 
   // A coil of thick paint out of the nozzle, ending in a little peak. It covers what lies there.
@@ -265,9 +321,8 @@
       m.depth[i] = deep[n] / sum * SQUEEZE;
       m.top[i * KINDS + kind] = m.depth[i];
       m.stirred[i] = 0;
+      m.era[i] = m.now;
     });
-    const { left, top, right, bottom } = dollop.box;
-    markDirty(m, left, top, right, bottom);
   }
 
   // Squeezes one unit of paint onto the palette; false when it is full.
@@ -281,6 +336,7 @@
     m.dollops.push(dollop);
     m.recipe[pigment]++;
     m.history.push(pigment);
+    startEra(m);
     m.done = hasOnePigment(m);
     m.even = m.done;
     stamp(m, dollop);
@@ -340,7 +396,6 @@
         if (Math.abs(u) <= half) visit(y * SIZE + x, u / half);
       }
     }
-    return { left, right, top, bottom };
   }
 
   const slotAt = (u) => Math.min(SLOTS - 1, Math.floor((u + 1) / 2 * SLOTS));
@@ -377,7 +432,7 @@
     picked.fill(0);
     found.fill(0);
     let met = false;
-    const box = sweep(from[0], from[1], to[0], to[1], axis, (i, u) => {
+    sweep(from[0], from[1], to[0], to[1], axis, (i, u) => {
       const s = slotAt(u);
       swept.push(i);
       sweptAt.push(u);
@@ -418,7 +473,6 @@
     }
     if (swept.length) lay(m);
     creep(m.blade);
-    markDirty(m, box.left, box.top, box.right, box.bottom);
     return met;
   }
 
@@ -488,8 +542,9 @@
       for (let k = 0; k < KINDS; k++) m.top[i * KINDS + k] += (picked[s * KINDS + k] * all - m.top[i * KINDS + k]) * take;
       m.depth[i] = all;
       m.stirred[i] = 1;
+      m.era[i] = m.now;
+      touch(m, i);
     }
-    markDirty(m, left, top, right, bottom);
   }
 
   function lay(m) {
@@ -502,8 +557,10 @@
         m.top[i * KINDS + k] += picked[s * KINDS + k] * layer[s];
         deep += m.top[i * KINDS + k];
       }
+      if (m.depth[i] > 0 || deep > 0) touch(m, i);
       m.depth[i] = deep;
       m.stirred[i] = deep > 0 ? 1 : 0;
+      m.era[i] = m.now;
       m.relief[i] = deep > 0 ? 0.8 + 0.22 * Math.sin(u * 9 + 1 + m.traveled * 0.9) + 0.25 * Math.exp(-Math.pow((Math.abs(u) - 0.86) / 0.1, 2)) : 0;
     }
   }
@@ -550,6 +607,7 @@
       redraw(m);
       return pigment;
     }
+    startEra(m);
     let taken = 0;
     last.cells.forEach((i, n) => {
       if (!last.covers[n] || m.stirred[i] || m.depth[i] <= 0) return;
@@ -561,7 +619,8 @@
     if (touched) drain(m, last.kind, spread);
     const alone = hasOnePigment(m);
     m.even = alone || m.even || (!touched && last.wasEven);
-    m.done = alone || m.done || last.wasDone || blend(m) >= DONE_SHARE;
+    // Else the paint may show another color than the one that would be named.
+    m.done = alone || (!touched && last.wasDone) || isBlended(m);
     redraw(m);
     return pigment;
   }
@@ -586,6 +645,7 @@
     let changed = 0;
     for (const i of mixed) {
       const was = colorOf(m.top, i * KINDS);
+      if (m.top[i * KINDS + kind] > 0) m.era[i] = m.now;
       m.depth[i] -= m.top[i * KINDS + kind] * (1 - keep);
       m.top[i * KINDS + kind] *= keep;
       if (m.depth[i] < 0.1) scrapeOff(m, i, loose);
@@ -663,6 +723,7 @@
       if (m.depth[i] <= 0) continue;
       m.depth[i] *= deeper;
       m.stirred[i] = 1;
+      m.era[i] = m.now;
       MIX.PIGMENTS.forEach((p, k) => { m.top[i * KINDS + k] = m.depth[i] * m.recipe[p] / count; });
     }
     for (let n = 0; n < m.blade.length; n++) m.blade[n] = onBlade / SLOTS * m.recipe[MIX.PIGMENTS[n % KINDS]] / count;
@@ -706,13 +767,23 @@
     return [one, other];
   }
 
+  // Less than this much paint too much or too little, and there is nothing left to blend.
+  const LEVEL = 0.002 * SQUEEZE;
+
   // A tap's stroke, as points: from the tapped spot over the two places that need each other's
   // paint most. So taps always get a mix done, also when they all land on the same spot.
   function tapStroke(m, tap) {
     const pull = Math.min(1, PAINT_AREA / Math.max(0.01, Math.hypot(tap.x, tap.y)));
     const from = { x: tap.x * pull, y: tap.y * pull };
     const far = (at) => Math.hypot(at.x - from.x, at.y - from.y);
-    const [near, last] = opposites(m).sort((a, b) => far(a) - far(b)).map(({ x, y }) => ({ x, y }));
+    const pair = opposites(m);
+    if (pair[0].off.every((v) => Math.abs(v) < LEVEL)) {
+      // Nothing left to blend: a short stroke around the tapped spot.
+      const inside = Math.min(1, (PAINT_AREA - 0.16) / Math.max(0.01, Math.hypot(tap.x, tap.y)));
+      const [x, y] = [tap.x * inside, tap.y * inside];
+      return [{ x: x - 0.15, y: y + 0.05 }, { x: x + 0.15, y: y - 0.05 }];
+    }
+    const [near, last] = pair.sort((a, b) => far(a) - far(b)).map(({ x, y }) => ({ x, y }));
     return [from, near, last];
   }
 
@@ -746,7 +817,7 @@
 
   const api = {
     STROKE, MIN_STEP, HOLE, PAINT_AREA, SIZE, SPAN, KINDS, EDGE, SLOTS, SQUEEZE, KNIFE_ANGLE,
-    createMix, needsMixing, isMixed, squeeze, grow, smear, settle, blend, undo, evenOut, redraw, painter, colorOf, STEPS, ALIKE, bladeCoat,
+    createMix, needsMixing, isMixed, squeeze, grow, smear, settle, blend, undo, evenOut, touch, redraw, drawn, painter, colorAt, colorOf, STEPS, ALIKE, bladeCoat,
     tapStroke, wholeStroke, turnKnife, knifeFor, edgeAt, onPalette, spotFor,
   };
 

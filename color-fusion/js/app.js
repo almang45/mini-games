@@ -118,6 +118,8 @@
   let matched = false;
   let hintShown = false;
   let onTheWay = 0; // tubes tapped but not squeezed yet
+  let mixNext = null; // the palette whose mix button was pressed with a tube on its way
+  const unnamed = new WeakSet(); // palettes the mix button finished while the child was elsewhere
   let suppressClickUntil = 0;
 
   const paletteEl = $("palette");
@@ -264,15 +266,20 @@
       // The kid may have switched tabs, cleared the palette or started a level meanwhile; this
       // paint belongs to the palette it was meant for.
       if (target === palette()) addPaint(pigment, spot);
+      if (onTheWay > 0 || !mixNext) return;
+      const next = mixNext;
+      mixNext = null;
+      if (next === palette()) mixAll();
+      else finishMix(next);
     });
   }
 
   function addPaint(pigment, spot) {
     const p = palette();
     const wasLoose = STIR.needsMixing(p);
+    endGlide(); // the mix button's mix is finished and named without the new paint
     if (!STIR.squeeze(p, pigment, spot)) { paletteFull(); return; }
     squelch();
-    endGlide();
     if (STIR.isMixed(p)) { mixDone(); return; }
     renderPalette();
     wake();
@@ -282,11 +289,15 @@
   function undoPaint() {
     const p = palette();
     if (!p.history.length) return;
+    const wasLoose = STIR.needsMixing(p);
+    mixNext = null;
+    if (glide) glide.toTheEnd = false; // taken back, not finished
     endGlide();
     STIR.undo(p);
     if (!STIR.needsMixing(p)) { mixDone(); return; }
     renderPalette();
     wake();
+    if (!wasLoose) KIDS.speak(t("stir"));
   }
 
   function clearPalette() {
@@ -326,6 +337,21 @@
       return;
     }
     KIDS.speak(info.text);
+  }
+
+  // The mix button promised one even color: a palette that is left or disturbed meanwhile gets it at
+  // once, and its name when the child sees it.
+  function finishMix(p) {
+    if (!Object.values(palettes).includes(p)) return; // emptied, or a new level
+    const wasLoose = STIR.needsMixing(p);
+    STIR.evenOut(p);
+    if (wasLoose) unnamed.add(p);
+    nameFinished();
+  }
+
+  function nameFinished() {
+    if (mode === "book" || document.hidden || !unnamed.delete(palette())) return;
+    mixDone();
   }
 
   function discover(named) {
@@ -555,6 +581,7 @@
     if (mode === "challenge" && MIX.dropCount(palette().recipe) === 0) {
       KIDS.speak(t("letsMake", { name: colorName(level().target) }), 200);
     }
+    nameFinished();
   }
 
   // ---- the palette knife ----------------------------------------------------------------------
@@ -734,13 +761,15 @@
     if (tap && palette().history.length) startGlide({ points: STIR.tapStroke(palette(), tap), seconds: TAP_STROKE_S });
   }
 
-  // Ends whatever the knife is doing, without finishing any mixing, and lets it slide back.
+  // Ends whatever the knife is doing and lets it slide back.
   function putKnifeDown() {
+    const cut = glide;
     finger = null;
     glide = null;
     knife.down = false;
     stopScrape();
     wake();
+    if (cut && cut.toTheEnd) finishMix(cut.palette);
   }
 
   // ---- strokes the game makes: a tap is one stroke, the mix button goes on until it's done ----
@@ -753,7 +782,7 @@
   function startGlide(plan) {
     const { points } = plan;
     const length = points.slice(1).reduce((sum, at, n) => sum + Math.hypot(at.x - points[n].x, at.y - points[n].y), 0);
-    glide = { next: 1, x: points[0].x, y: points[0].y, speed: length / plan.seconds, points, toTheEnd: plan.toTheEnd };
+    glide = { next: 1, x: points[0].x, y: points[0].y, speed: length / plan.seconds, points, toTheEnd: plan.toTheEnd, palette: palette() };
     knife.down = false;
     if (KIDS.reducedMotion.matches) {
       // The whole stroke at once: no motion, but the smear is there.
@@ -790,6 +819,7 @@
     const wasLoose = STIR.needsMixing(p);
     if (g.toTheEnd) STIR.evenOut(p);
     else STIR.settle(p);
+    glide = null;
     putKnifeDown();
     if (wasLoose && !STIR.needsMixing(p)) mixDone();
     else btnMix.setAttribute("aria-disabled", String(p.even));
@@ -797,6 +827,7 @@
 
   function mixAll() {
     const p = palette();
+    if (onTheWay > 0) { mixNext = p; return; }
     if (p.even || (glide && glide.toTheEnd)) return;
     putKnifeDown();
     armNudge();
@@ -952,7 +983,10 @@
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(() => { if (mode !== "book") showPalette(); }).observe(paletteEl);
   }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) putKnifeDown(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) putKnifeDown();
+    else nameFinished();
+  });
   btnMix.addEventListener("click", mixAll);
   btnUndo.addEventListener("click", undoPaint);
   btnEmpty.addEventListener("click", clearPalette);

@@ -526,8 +526,14 @@
   .shelf { gap: 4px 6px; padding: 6px 8px; }
   .play { column-gap: 8px; }
   .target { width: 64px; }
+  .target-swatch { width: 56px; }
+  .target-label { margin-top: 2px; }
   .readout { width: 148px; }
-  .mix-name { font-size: 1.05rem; text-align: center; }
+  /* Two lines of the longest text fit above the buttons. */
+  .mix-name, .mix-name.is-quiet { font-size: 0.9rem; line-height: 1.15; text-align: center; }
+  /* All 12 squeezes in one row. */
+  #squeezes { gap: 2px; min-height: 0; flex-wrap: nowrap; }
+  #squeezes .dot { width: 10px; height: 10px; border-width: 1.5px; }
   .actions { flex-wrap: wrap; row-gap: 8px; }
   .actions .action--mix { min-width: 64px; }
   .stage { gap: 6px; }
