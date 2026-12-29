@@ -1,11 +1,13 @@
-/* Kartu Memori: the grid of cards is the hero and grows to fill whatever the screen has left.
+/* Kartu Memori: warm storybook tabletop stage with #22324b-outlined tactile cards.
    The table, top bar, tabs, size strip, buttons and toast come from shared/kids/kids.css. */
 
 :root {
   --nila: #3e3b8f;
-  --gap: clamp(6px, 1.6vw, 14px);
+  --cream: #fff4dc;
+  --gap: clamp(8px, 1.8vw, 16px);
   /* Kawung, the four-petal Javanese batik motif, in pale lines on the Nila card backs. */
-  --kawung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.28' stroke-width='1.6'%3E%3Cellipse cx='10' cy='10' rx='10' ry='5.5' transform='rotate(45 10 10)'/%3E%3Cellipse cx='30' cy='10' rx='10' ry='5.5' transform='rotate(-45 30 10)'/%3E%3Cellipse cx='10' cy='30' rx='10' ry='5.5' transform='rotate(-45 10 30)'/%3E%3Cellipse cx='30' cy='30' rx='10' ry='5.5' transform='rotate(45 30 30)'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='.35'%3E%3Ccircle cx='20' cy='20' r='2'/%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='40' cy='0' r='2'/%3E%3Ccircle cx='0' cy='40' r='2'/%3E%3Ccircle cx='40' cy='40' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  --kawung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23fff4dc' stroke-opacity='.34' stroke-width='1.8'%3E%3Cellipse cx='10' cy='10' rx='10' ry='5.5' transform='rotate(45 10 10)'/%3E%3Cellipse cx='30' cy='10' rx='10' ry='5.5' transform='rotate(-45 30 10)'/%3E%3Cellipse cx='10' cy='30' rx='10' ry='5.5' transform='rotate(-45 10 30)'/%3E%3Cellipse cx='30' cy='30' rx='10' ry='5.5' transform='rotate(45 30 30)'/%3E%3C/g%3E%3Cg fill='%23fff4dc' fill-opacity='.45'%3E%3Ccircle cx='20' cy='20' r='2.2'/%3E%3Ccircle cx='0' cy='0' r='2.2'/%3E%3Ccircle cx='40' cy='0' r='2.2'/%3E%3Ccircle cx='0' cy='40' r='2.2'/%3E%3Ccircle cx='40' cy='40' r='2.2'/%3E%3C/g%3E%3C/svg%3E");
+  --check-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5 L10 17.5 L19 7' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .controls {
@@ -13,10 +15,78 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 4px 14px;
+  gap: 6px 14px;
 }
 
-.sizes .step { min-width: 40px; }
+.modes {
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 rgba(34, 50, 75, 0.2);
+}
+
+.mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+}
+
+.mode-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 400px) {
+  .mode { padding: 8px 10px; font-size: 0.84rem; gap: 4px; }
+  /* Keep theme icons visible on phones so 3-5 year old non-readers can tell themes apart. */
+  .mode > .mode-icon { display: inline-block; width: 17px; height: 17px; }
+}
+
+.sizes {
+  padding: 6px 6px 8px;
+  gap: 8px;
+}
+
+.sizes .step {
+  min-width: 48px;
+  height: 48px;
+  border: 2.5px solid var(--ink);
+  font-size: 1rem;
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(34, 50, 75, 0.2);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.sizes .step:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(34, 50, 75, 0.2);
+}
+.sizes .step.is-current {
+  background: var(--ink);
+  color: var(--ceramic);
+  box-shadow: 0 0 0 3px var(--table), 0 0 0 6px var(--ink);
+}
+
+@media (max-width: 420px) {
+  .sizes .step { min-width: 44px; height: 44px; font-size: 0.95rem; }
+}
+
+/* ---- framed playroom tabletop --------------------------------------------------- */
+
+.stage-frame {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(10px, 2vw, 18px);
+  border-radius: 24px;
+  border: 3px solid var(--ink);
+  background-color: var(--cream);
+  background-image: radial-gradient(rgba(34, 50, 75, 0.09) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+  box-shadow:
+    0 6px 0 rgba(34, 50, 75, 0.22),
+    inset 0 3px 0 rgba(255, 255, 255, 0.7);
+}
 
 /* flex-basis 0 so the board is exactly the space left over; app.js sizes the cards to it. */
 .board {
@@ -47,23 +117,27 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transition: transform 0.38s ease;
+  transition: transform 0.36s ease;
 }
+.card:active:not(.is-up):not(.is-matched) .card-inner { transform: translateY(3px); }
 .card.is-up .card-inner { transform: rotateY(180deg); }
 
 .card-back,
 .card-front {
   position: absolute;
   inset: 0;
-  border-radius: clamp(8px, calc(var(--card-w) * 0.12), 18px);
+  border-radius: clamp(10px, calc(var(--card-w) * 0.13), 20px);
+  border: 3px solid var(--ink);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  box-shadow: 0 4px 0 rgba(34, 50, 75, 0.18);
+  box-shadow: 0 5px 0 rgba(34, 50, 75, 0.24);
 }
 
 .card-back {
   background: var(--kawung) center / 30px 30px, var(--nila);
-  border: 3px solid var(--ceramic);
+  box-shadow:
+    inset 0 0 0 4px var(--cream),
+    0 5px 0 rgba(34, 50, 75, 0.24);
 }
 
 .card-front {
@@ -72,28 +146,51 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6%;
+  gap: 5%;
   padding: 8%;
   background: var(--ceramic);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.9),
+    0 5px 0 rgba(34, 50, 75, 0.24);
 }
 
-.card.is-matched .card-front { box-shadow: inset 0 0 0 3px var(--go), 0 4px 0 rgba(34, 50, 75, 0.18); }
-.card.is-matched .card-inner { animation: pop 0.5s ease; }
+/* Matched state: green double-frame plus a static corner checkmark badge for grayscale legibility. */
+.card.is-matched .card-front {
+  background: #f1faf4;
+  border-color: var(--ink);
+  box-shadow:
+    inset 0 0 0 4px var(--go),
+    0 3px 0 rgba(34, 50, 75, 0.22);
+}
+.card.is-matched .card-front::after {
+  content: "";
+  position: absolute;
+  top: clamp(5px, calc(var(--card-w) * 0.06), 10px);
+  right: clamp(5px, calc(var(--card-w) * 0.06), 10px);
+  width: clamp(18px, calc(var(--card-w) * 0.2), 28px);
+  height: clamp(18px, calc(var(--card-w) * 0.2), 28px);
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--check-badge) center / 68% 68% no-repeat, var(--go);
+  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.2);
+}
+.card.is-matched .card-inner { animation: pop 0.45s ease; }
 .card.is-matched { cursor: default; }
 
 .face-name {
-  font-size: clamp(0.62rem, calc(var(--card-w) * 0.14), 1.05rem);
+  font-size: clamp(0.66rem, calc(var(--card-w) * 0.145), 1.08rem);
   font-weight: 800;
   line-height: 1.1;
   text-align: center;
+  color: var(--ink);
 }
 
 .face-blob { width: 78%; flex: 0 1 auto; min-height: 0; }
-.face-animal { width: 74%; flex: 0 1 auto; min-height: 0; }
+.face-animal { width: 76%; flex: 0 1 auto; min-height: 0; }
 .face-emoji { font-size: calc(var(--card-w) * 0.5); line-height: 1; }
 .face-digit {
   font-size: calc(var(--card-w) * 0.62);
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1;
   color: var(--ink);
 }
@@ -110,6 +207,8 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--nila);
+  border: 2.5px solid var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
 
 /* ---- status bar --------------------------------------------------------------- */
@@ -127,8 +226,22 @@
 .found {
   margin: 0;
   font-size: 1rem;
-  font-weight: 700;
-  color: var(--ink-soft);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.action {
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 0 rgba(34, 50, 75, 0.24);
+}
+.action:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(34, 50, 75, 0.24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner { transition: none; }
+  .card.is-matched .card-inner { animation: none; }
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
@@ -136,5 +249,7 @@
   .controls { flex-wrap: nowrap; }
   .mode { padding: 6px 12px; font-size: 0.85rem; }
   .sizes { padding-block: 4px; }
+  .sizes .step { min-width: 40px; height: 40px; }
+  .stage-frame { padding: 8px; border-radius: 18px; }
   .status { min-height: 48px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
 }
