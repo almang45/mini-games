@@ -63,13 +63,18 @@
         <div class="stage">
           <div class="target" id="target" hidden>
             <div class="target-swatch" id="targetSwatch"></div>
-            <p class="target-label" data-i18n="makeThis">Buat warna ini</p>
-            <p class="target-name" id="targetName"></p>
-            <div class="dots dots--hint" id="hintDots" hidden></div>
+            <div class="target-text">
+              <p class="target-label" data-i18n="makeThis">Buat warna ini</p>
+              <p class="target-name" id="targetName"></p>
+              <div class="dots dots--hint" id="hintDots" hidden></div>
+            </div>
           </div>
 
-          <div class="bowl" id="bowl">
-            <div class="paint"><canvas id="paint" aria-hidden="true"></canvas></div>
+          <div class="palette-box" id="paletteBox">
+            <div class="palette" id="palette">
+              <canvas id="board" aria-hidden="true"></canvas>
+              <canvas id="paint" aria-hidden="true"></canvas>
+            </div>
           </div>
         </div>
         <canvas class="knife" id="knife" aria-hidden="true"></canvas>
@@ -77,7 +82,7 @@
 
       <div class="readout">
         <p class="mix-name" id="mixName" aria-live="polite"></p>
-        <div class="dots" id="drops" role="img"></div>
+        <div class="dots" id="squeezes" role="img"></div>
 
         <div class="actions">
           <button type="button" class="action action--mix" id="btnMix" aria-disabled="true">

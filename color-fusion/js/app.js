@@ -1,5 +1,5 @@
 // Color Fusion controller: wires the colors (js/mix.js), the mixing progress (js/stir.js) and
-// the drawn paint and knife (js/paint.js) to the bowl, the pots, the three modes and saved
+// the drawn paint, palette and knife (js/paint.js) to the paint tubes, the three modes and saved
 // progress in index.html. Speech, sound effects, the header
 // toggles and confetti come from shared/kids/kids.js.
 (function () {
@@ -11,14 +11,17 @@
   const $ = (id) => document.getElementById(id);
 
   const STORE_KEY = "color-fusion.v1";
-  const FLIGHT_MS = 420;
+  const REACH_MS = 300;
+  const SQUEEZE_MS = 480;
   const DRAG_START_PX = 10;
   const FLASH_MS = 1400;
   const NUDGE_AFTER_MS = 5000;
   const TAP_STROKE_S = 0.4;
-  // Where the resting knife's blade lies, in bowl radii from the middle of the bowl.
-  const KNIFE_REST = { x: 0.94, y: 0.66 };
-  const KNIFE_ANGLE = -38;
+  // Where the resting knife's edge lies, in half palettes: just outside the paint area.
+  const KNIFE_REST = { x: 0.56, y: 0.56 };
+  // The handle's angle, from straight down (0) towards the right (90), and how far it may turn.
+  const KNIFE_ANGLE = 45;
+  const KNIFE_TURN = 38;
   const MAX_PIXEL_RATIO = 2;
 
   const STRINGS = {
@@ -27,14 +30,14 @@
       modeFree: "Bebas",
       modeChallenge: "Tantangan",
       modeBook: "Buku Warna",
-      pour: "Tuang cat ke mangkuk",
+      squeeze: "Pencet tube catnya, yuk!",
       stir: "Ayo aduk catnya!",
       mix: "Aduk",
       almost: "Hampir {name}",
       mystery: "Warna ajaib!",
-      full: "Mangkuknya penuh!",
+      full: "Paletnya sudah penuh!",
       undo: "Ups",
-      undoLabel: "Ambil tetes terakhir",
+      undoLabel: "Ambil cat terakhir",
       empty: "Kosongkan",
       hint: "Petunjuk",
       next: "Lanjut",
@@ -45,7 +48,7 @@
       allDone: "Semua tantangan selesai!",
       level: "Tantangan {n}",
       levelLocked: "Tantangan {n}, belum terbuka",
-      drops: "{n} tetes di mangkuk",
+      squeezes: "{n} kali pencet cat di palet",
       bookCount: "{n} dari {total} warna ditemukan",
       notFound: "Belum ditemukan",
       reset: "Mulai dari awal",
@@ -57,15 +60,15 @@
       modeFree: "Free play",
       modeChallenge: "Challenges",
       modeBook: "Color book",
-      pour: "Pour some paint in the bowl",
+      squeeze: "Squeeze out some paint!",
       stir: "Mix the paint!",
       mix: "Mix",
       almost: "Almost {name}",
       mystery: "A magic color!",
-      full: "The bowl is full!",
+      full: "The palette is full!",
       undo: "Oops",
-      undoLabel: "Take back the last drop",
-      empty: "Empty bowl",
+      undoLabel: "Take back the last paint",
+      empty: "Clear",
       hint: "Hint",
       next: "Next",
       makeThis: "Make this color",
@@ -75,7 +78,7 @@
       allDone: "Every challenge done!",
       level: "Challenge {n}",
       levelLocked: "Challenge {n}, still locked",
-      drops: "{n} drops in the bowl",
+      squeezes: "{n} squeezes of paint on the palette",
       bookCount: "{n} of {total} colors found",
       notFound: "Not found yet",
       reset: "Start over",
@@ -106,32 +109,33 @@
 
   // ---- state ----------------------------------------------------------------------
 
-  const newBowl = () => Object.assign(STIR.createBowl(), { paint: PAINT.createPaint() });
+  const newPalette = () => Object.assign(STIR.createMix(), { paint: PAINT.createPaint() });
 
-  // Free play and challenges each keep their own bowl, so peeking at the other tab
+  // Free play and challenges each keep their own palette, so peeking at the other tab
   // doesn't throw away a mix, finished or not.
-  const bowls = { free: newBowl(), challenge: newBowl() };
+  const palettes = { free: newPalette(), challenge: newPalette() };
   let mode = "free";
   let levelIndex = firstOpenLevel();
   let matched = false;
   let hintShown = false;
-  let inFlight = 0;
+  let onTheWay = 0; // tubes tapped but not squeezed yet
   let suppressClickUntil = 0;
 
-  const bowlEl = $("bowl");
+  const paletteEl = $("palette");
+  const boardEl = $("board");
   const paintEl = $("paint");
   const stageEl = $("stage");
   const mixNameEl = $("mixName");
-  const dropsEl = $("drops");
+  const squeezesEl = $("squeezes");
   const shelfEl = $("shelf");
   const btnMix = $("btnMix");
   const btnUndo = $("btnUndo");
   const btnEmpty = $("btnEmpty");
   const btnHint = $("btnHint");
   const btnNext = $("btnNext");
-  const potButtons = {};
+  const tubeButtons = {};
 
-  const bowl = () => bowls[mode];
+  const palette = () => palettes[mode];
   const level = () => MIX.LEVELS[levelIndex];
   const isCleared = (i) => save.cleared.includes(MIX.LEVELS[i].target.id);
   const isUnlocked = (i) => i === 0 || isCleared(i) || isCleared(i - 1);
@@ -145,130 +149,172 @@
 
   // ---- effects ------------------------------------------------------------------------
 
-  function makeDroplet(pigment) {
-    const drop = document.createElement("div");
-    drop.className = "droplet" + (pigment === "white" ? " droplet--white" : "");
-    drop.style.background = hex(MIX.PIGMENT_RGB[pigment]);
-    document.body.appendChild(drop);
-    return drop;
+  // The five labels differ in pattern as well as in color.
+  const LABEL_MARKS = {
+    red: "M13 44 L30 27 M17 57 L44 30 M31 60 L46 45",
+    yellow: "M20 34 h.1 M30 34 h.1 M40 34 h.1 M25 43 h.1 M35 43 h.1 M20 52 h.1 M30 52 h.1 M40 52 h.1",
+    blue: "M13 34 H47 M13 43 H47 M14 52 H46",
+    white: "M30 34 a9 9 0 1 0 .1 0 Z",
+    black: "M21 30 V58 M30 30 V58 M39 30 V58",
+  };
+
+  // An oil paint tube standing on its open nozzle: flat folded end on top, creases running into
+  // the round body, a colored label, shoulders, a threaded neck and a bit of paint coming out.
+  function makeTube(pigment) {
+    const color = hex(MIX.PIGMENT_RGB[pigment]);
+    const pale = pigment === "yellow" || pigment === "white";
+    const svg = KIDS.svgEl("svg", { viewBox: "0 0 60 92", class: "tube-art", "aria-hidden": "true" });
+    const ink = { stroke: "#22324b", "stroke-width": 2.4, "stroke-linejoin": "round" };
+    const line = { fill: "none", "stroke-linecap": "round" };
+    KIDS.svgEl("ellipse", { cx: 30, cy: 86.5, rx: 6, ry: 4, fill: color, ...ink, "stroke-width": 1.8 }, svg);
+    KIDS.svgEl("rect", { x: 24, y: 73, width: 12, height: 11, rx: 1.5, fill: "#b9c6d1", ...ink }, svg);
+    KIDS.svgEl("path", { d: "M25 77.2 H35 M25 80.6 H35", stroke: "#6d7f92", "stroke-width": 1.4 }, svg);
+    const body = KIDS.svgEl("g", { class: "tube-body" }, svg);
+    KIDS.svgEl("path", { d: "M3 10 C7 22 10 34 10.5 60 Q11 68 23 74 H37 Q49 68 49.5 60 C50 34 53 22 57 10 Z", fill: "#e4ebf1", ...ink }, body);
+    KIDS.svgEl("path", { d: "M14 13 L19 23 M46 13 L41 23 M30 13 V19", stroke: "#9fb0bf", "stroke-width": 1.8, ...line }, body);
+    KIDS.svgEl("path", { d: "M8.6 27 C10 36 10.4 46 10.5 61 H49.5 C49.6 46 50 36 51.4 27 Z", fill: color, ...ink, "stroke-width": 1.8 }, body);
+    KIDS.svgEl("path", {
+      d: LABEL_MARKS[pigment], ...line, "stroke-width": pigment === "yellow" ? 5 : 3,
+      stroke: pale ? "rgba(34, 50, 75, .32)" : "rgba(255, 255, 255, .38)",
+    }, body);
+    KIDS.svgEl("path", { d: "M14.5 31 C15.4 41 15.6 50 15.8 62", ...line, stroke: "rgba(255, 255, 255, .72)", "stroke-width": 3 }, body);
+    KIDS.svgEl("path", { d: "M2 2 H58 L57 11 H3 Z", fill: "#cdd8e1", ...ink }, body);
+    KIDS.svgEl("path", { d: "M7 6.5 H53", stroke: "#8a9bab", "stroke-width": 1.8, "stroke-dasharray": "2.5 2.5" }, body);
+    return svg;
   }
 
-  function placeDroplet(drop, x, y) {
-    drop.style.left = x + "px";
-    drop.style.top = y + "px";
+  // A loose tube held by its nozzle: placed, its nozzle points at (x, y).
+  function pickUpTube(pigment) {
+    const tube = document.createElement("div");
+    tube.className = "tube-held";
+    tube.append(makeTube(pigment));
+    document.body.append(tube);
+    return tube;
   }
 
-  function flyToBowl(pigment, fromEl, done) {
+  function placeTube(tube, x, y) {
+    tube.style.left = x + "px";
+    tube.style.top = y + "px";
+  }
+
+  // The tube gives a little while the paint comes out, and is then gone.
+  function squeezeAndPutAway(tube) {
+    tube.classList.add("is-squeezing");
+    setTimeout(() => tube.remove(), SQUEEZE_MS);
+  }
+
+  // Brings the tube to its spot on the palette, then squeezes.
+  function bringTube(pigment, fromEl, spot, done) {
     if (KIDS.reducedMotion.matches) { done(); return; }
-    const from = KIDS.centerOf(fromEl);
-    const to = KIDS.centerOf(bowlEl);
-    const drop = makeDroplet(pigment);
-    placeDroplet(drop, from.x, from.y);
-    if (typeof drop.animate !== "function") { drop.remove(); done(); return; }
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const anim = drop.animate([
-      { transform: "translate(0, 0) scale(0.6)" },
-      { transform: "translate(" + dx * 0.5 + "px, " + (dy * 0.5 - 70) + "px) scale(1)", offset: 0.5 },
-      { transform: "translate(" + dx + "px, " + dy + "px) scale(0.7)" },
-    ], { duration: FLIGHT_MS, easing: "cubic-bezier(.4,0,.7,1)" });
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      drop.remove();
+    const from = fromEl.getBoundingClientRect();
+    const to = toPage(spot);
+    const tube = pickUpTube(pigment);
+    placeTube(tube, to.x, to.y);
+    if (typeof tube.animate !== "function") { squeezeAndPutAway(tube); done(); return; }
+    const dx = from.left + from.width / 2 - to.x;
+    const dy = from.bottom - to.y;
+    const anim = tube.animate([
+      { transform: "translate(" + dx + "px, " + dy + "px)" },
+      { transform: "translate(" + dx * 0.4 + "px, " + (dy * 0.4 - 36) + "px)", offset: 0.6 },
+      { transform: "translate(0, 0)" },
+    ], { duration: REACH_MS, easing: "ease-out" });
+    let arrived = false;
+    const arrive = () => {
+      if (arrived) return;
+      arrived = true;
+      squeezeAndPutAway(tube);
       done();
     };
-    anim.addEventListener("finish", finish);
-    anim.addEventListener("cancel", finish);
+    anim.addEventListener("finish", arrive);
+    anim.addEventListener("cancel", arrive);
   }
 
   // KIDS.flashClass waits for an animation to end, which never happens under reduced motion;
   // there the class shows a still ring instead, so it is timed here.
   const flashTimers = {};
-  function flashBowl(cls) {
+  function flashPalette(cls) {
     clearTimeout(flashTimers[cls]);
-    bowlEl.classList.remove(cls);
-    void bowlEl.offsetWidth; // restart the animation if it's still running
-    bowlEl.classList.add(cls);
-    flashTimers[cls] = setTimeout(() => bowlEl.classList.remove(cls), FLASH_MS);
+    paletteEl.classList.remove(cls);
+    void paletteEl.offsetWidth; // restart the animation if it's still running
+    paletteEl.classList.add(cls);
+    flashTimers[cls] = setTimeout(() => paletteEl.classList.remove(cls), FLASH_MS);
   }
 
-  const burstFromBowl = (colors, count) => KIDS.burst(KIDS.centerOf(bowlEl), colors, count);
+  const burstFromPalette = (colors, count) => KIDS.burst(KIDS.centerOf(paletteEl), colors, count);
 
   // ---- mixing ---------------------------------------------------------------------------
 
   function room() {
-    return MIX.MAX_DROPS - MIX.dropCount(bowl().recipe) - inFlight;
+    return MIX.MAX_DROPS - palette().history.length - onTheWay;
   }
 
-  function bowlFull() {
+  function paletteFull() {
     KIDS.sfx.boop();
-    flashBowl("is-full");
+    flashPalette("is-full");
     KIDS.toast(t("full"));
     KIDS.speak(t("full"), 0);
   }
 
-  function pourFromPot(pigment, potEl) {
-    if (room() <= 0) { bowlFull(); return; }
-    inFlight++;
-    const target = bowl();
-    flyToBowl(pigment, potEl, () => {
-      inFlight--;
-      // The kid may have switched tabs, emptied the bowl or started a level mid-flight; that
-      // drop belongs to the bowl it left for.
-      if (target === bowl()) addDrop(pigment);
+  function squeezeFrom(pigment, tubeEl) {
+    if (room() <= 0) { paletteFull(); return; }
+    const target = palette();
+    const spot = STIR.spotFor(target.history.length + onTheWay);
+    onTheWay++;
+    bringTube(pigment, tubeEl, spot, () => {
+      onTheWay--;
+      // The kid may have switched tabs, cleared the palette or started a level meanwhile; this
+      // paint belongs to the palette it was meant for.
+      if (target === palette()) addPaint(pigment, spot);
     });
   }
 
-  function addDrop(pigment) {
-    const b = bowl();
-    const wasLoose = STIR.needsMixing(b);
-    if (!STIR.add(b, pigment)) { bowlFull(); return; }
-    KIDS.sfx.pop();
+  function addPaint(pigment, spot) {
+    const p = palette();
+    const wasLoose = STIR.needsMixing(p);
+    if (!STIR.add(p, pigment)) { paletteFull(); return; }
+    squelch();
     endGlide();
-    b.paint.drop(pigment, b.recipe);
-    if (STIR.isMixed(b)) { mixDone(); return; }
-    renderBowl();
+    p.paint.squeeze(pigment, p.recipe, spot);
+    if (STIR.isMixed(p)) { mixDone(); return; }
+    renderPalette();
     wake();
     if (!wasLoose) KIDS.speak(t("stir"));
   }
 
-  function undoDrop() {
-    const b = bowl();
-    const wasMixed = STIR.isMixed(b);
-    const pigment = STIR.undo(b);
+  function undoPaint() {
+    const p = palette();
+    const pigment = STIR.undo(p);
     if (!pigment) return;
     endGlide();
-    if (!wasMixed) b.paint.takeBack(pigment, b.recipe);
-    if (!STIR.needsMixing(b)) { mixDone(); return; }
-    renderBowl();
+    p.paint.takeBack(pigment, p.recipe);
+    if (!STIR.needsMixing(p)) { mixDone(); return; }
+    renderPalette();
     wake();
   }
 
-  function emptyBowl() {
-    bowls[mode] = newBowl();
+  function clearPalette() {
+    palettes[mode] = newPalette();
     putKnifeDown();
     KIDS.stopSpeech();
-    renderBowl();
+    renderPalette();
     if (mode === "challenge" && !matched) nudgeHint();
   }
 
-  function describe(b) {
-    if (STIR.needsMixing(b)) return { text: t("stir"), quiet: false, named: null };
-    const rgb = MIX.mixRecipe(b.recipe);
-    if (!rgb) return { text: t("pour"), quiet: true, named: null };
+  function describe(p) {
+    if (STIR.needsMixing(p)) return { text: t("stir"), quiet: false, named: null };
+    const rgb = MIX.mixRecipe(p.recipe);
+    if (!rgb) return { text: t("squeeze"), quiet: true, named: null };
     const found = MIX.nearestNamed(rgb);
     if (found.distance <= MIX.MATCH_DISTANCE) return { text: colorName(found.named), quiet: false, named: found.named };
     if (found.distance <= MIX.NEAR_DISTANCE) return { text: t("almost", { name: colorName(found.named) }), quiet: false, named: null };
     return { text: t("mystery"), quiet: false, named: null };
   }
 
-  // The bowl holds one blended color (or nothing, after the last undo): name it and judge it.
+  // The palette holds one blended color (or nothing, after the last undo): name it and judge it.
   function mixDone() {
-    const rgb = MIX.mixRecipe(bowl().recipe);
-    bowl().paint.settle(bowl().recipe);
-    const info = renderBowl();
+    const rgb = MIX.mixRecipe(palette().recipe);
+    palette().paint.settle(palette().recipe);
+    const info = renderPalette();
     wake();
     if (!rgb) { KIDS.stopSpeech(); return; }
 
@@ -278,7 +324,7 @@
     }
     if (info.named && discover(info.named)) {
       KIDS.toast("⭐ " + t("newColor", { name: colorName(info.named) }));
-      burstFromBowl([hex(info.named.rgb)], 12);
+      burstFromPalette([hex(info.named.rgb)], 12);
       KIDS.speak(t("newColor", { name: colorName(info.named) }), 150);
       return;
     }
@@ -303,9 +349,9 @@
       persist();
     }
     KIDS.sfx.chime();
-    flashBowl("is-matched");
-    const used = MIX.PIGMENTS.filter((p) => bowl().recipe[p] > 0).map((p) => hex(MIX.PIGMENT_RGB[p]));
-    burstFromBowl([hex(target.rgb)].concat(used), 26);
+    flashPalette("is-matched");
+    const used = MIX.PIGMENTS.filter((p) => palette().recipe[p] > 0).map((p) => hex(MIX.PIGMENT_RGB[p]));
+    burstFromPalette([hex(target.rgb)].concat(used), 26);
     KIDS.speak(t("great", { name: colorName(target) }), 150);
     renderChallenge();
   }
@@ -314,7 +360,7 @@
     levelIndex = i;
     matched = false;
     hintShown = false;
-    bowls.challenge = newBowl();
+    palettes.challenge = newPalette();
     putKnifeDown();
     renderPlay();
     KIDS.speak(t("letsMake", { name: colorName(level().target) }), 200);
@@ -361,30 +407,30 @@
     return MIX.PIGMENTS.flatMap((p) => Array(recipe[p]).fill(p));
   }
 
-  function renderBowl() {
-    const b = bowl();
-    const info = describe(b);
+  function renderPalette() {
+    const p = palette();
+    const info = describe(p);
     // Not `disabled`: that would drop keyboard focus the moment the mix is done.
-    btnMix.setAttribute("aria-disabled", String(!STIR.needsMixing(b)));
+    btnMix.setAttribute("aria-disabled", String(!STIR.needsMixing(p)));
     armNudge();
     mixNameEl.textContent = info.text;
     mixNameEl.classList.toggle("is-quiet", info.quiet);
-    dotsInto(dropsEl, b.history);
-    dropsEl.setAttribute("aria-label", t("drops", { n: b.history.length }));
-    btnUndo.disabled = b.history.length === 0;
-    btnEmpty.disabled = b.history.length === 0;
-    if (b.history.length >= MIX.MAX_DROPS - 1 && mode === "challenge" && !matched) nudgeHint();
+    dotsInto(squeezesEl, p.history);
+    squeezesEl.setAttribute("aria-label", t("squeezes", { n: p.history.length }));
+    btnUndo.disabled = p.history.length === 0;
+    btnEmpty.disabled = p.history.length === 0;
+    if (p.history.length >= MIX.MAX_DROPS - 1 && mode === "challenge" && !matched) nudgeHint();
     return info;
   }
 
   function renderShelf() {
-    const pots = mode === "challenge" ? level().pots : MIX.PIGMENTS;
+    const offered = mode === "challenge" ? level().pots : MIX.PIGMENTS;
     const hinted = mode === "challenge" && hintShown && !matched
       ? MIX.PIGMENTS.filter((p) => level().target.recipe[p] > 0) : [];
     shelfEl.hidden = mode === "book";
     for (const p of MIX.PIGMENTS) {
-      potButtons[p].hidden = !pots.includes(p);
-      potButtons[p].classList.toggle("is-hinted", hinted.includes(p));
+      tubeButtons[p].hidden = !offered.includes(p);
+      tubeButtons[p].classList.toggle("is-hinted", hinted.includes(p));
     }
   }
 
@@ -423,10 +469,10 @@
     btnHint.hidden = matched || hintShown;
     btnNext.hidden = !matched && !isCleared(levelIndex);
     btnNext.classList.toggle("is-nudging", matched);
-    if (matched && !STIR.needsMixing(bowl())) mixNameEl.textContent = t("great", { name: colorName(target) });
+    if (matched && !STIR.needsMixing(palette())) mixNameEl.textContent = t("great", { name: colorName(target) });
     renderLevels();
     renderShelf();
-    showBowlPaint(); // the hint's dots can move the bowl
+    showPalette(); // the hint's dots can move the palette
   }
 
   function renderPlay() {
@@ -436,14 +482,14 @@
     $("target").hidden = !challenge;
     btnHint.classList.remove("is-nudging");
     if (challenge) {
-      renderBowl();
+      renderPalette();
       renderChallenge();
     } else {
       btnHint.hidden = true;
       btnNext.hidden = true;
-      renderBowl();
+      renderPalette();
       renderShelf();
-      showBowlPaint();
+      showPalette();
     }
   }
 
@@ -483,7 +529,7 @@
     KIDS.applyText(t);
     btnUndo.setAttribute("aria-label", t("undoLabel"));
     for (const p of MIX.PIGMENTS) {
-      potButtons[p].querySelector(".pot-name").textContent = colorName(MIX.NAMED_BY_ID[p]);
+      tubeButtons[p].querySelector(".tube-name").textContent = colorName(MIX.NAMED_BY_ID[p]);
     }
     renderMode();
   }
@@ -508,19 +554,20 @@
     KIDS.stopSpeech();
     putKnifeDown();
     renderMode();
-    if (mode === "challenge" && MIX.dropCount(bowl().recipe) === 0) {
+    if (mode === "challenge" && MIX.dropCount(palette().recipe) === 0) {
       KIDS.speak(t("letsMake", { name: colorName(level().target) }), 200);
     }
   }
 
   // ---- the palette knife ----------------------------------------------------------------------
 
-  // Positions are in bowl radii from the middle of the paint, like in js/stir.js.
+  // Positions are in half palettes from the palette's middle, like in js/stir.js.
   const knifeEl = $("knife");
   const knifeCtx = knifeEl.getContext("2d");
   const paintCtx = paintEl.getContext("2d");
-  const knife = { x: KNIFE_REST.x, y: KNIFE_REST.y, tilt: 0, press: 0, down: false };
-  let place = null; // the paint's middle and radius, in page and in stage pixels
+  const boardCtx = boardEl.getContext("2d");
+  const knife = { x: KNIFE_REST.x, y: KNIFE_REST.y, angle: KNIFE_ANGLE, down: false };
+  let place = null; // the palette's middle and half its size, in page and in stage pixels
   let finger = null; // the pointer dragging the knife, or null
   let glide = null; // strokes the game makes itself, after a tap or the mix button
   let frame = 0;
@@ -530,19 +577,22 @@
   function measure() {
     const paint = paintEl.getBoundingClientRect();
     const stage = stageEl.getBoundingClientRect();
-    const radius = paint.width / 2;
+    const radius = paint.width / 2 / PAINT.SPAN;
     place = {
       radius,
-      x: paint.left + radius,
-      y: paint.top + radius,
-      left: paint.left + radius - stage.left - stageEl.clientLeft,
-      top: paint.top + radius - stage.top - stageEl.clientTop,
+      x: paint.left + paint.width / 2,
+      y: paint.top + paint.height / 2,
+      left: paint.left + paint.width / 2 - stage.left - stageEl.clientLeft,
+      top: paint.top + paint.height / 2 - stage.top - stageEl.clientTop,
     };
   }
 
-  function fitKnife() {
+  function fitCanvases() {
     measure();
     if (!place.radius) return;
+    boardEl.width = Math.round(boardEl.clientWidth * Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    boardEl.height = boardEl.width;
+    PAINT.drawPalette(boardCtx);
     const box = PAINT.KNIFE_BOX;
     const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
     const width = box.width * place.radius;
@@ -558,16 +608,16 @@
 
   function drawKnife() {
     if (!place || !place.radius) return;
-    const b = bowl();
+    const p = palette();
     knifeEl.style.transform = "translate(" + (place.left + knife.x * place.radius) + "px, "
-      + (place.top + knife.y * place.radius) + "px) rotate(" + (KNIFE_ANGLE + knife.tilt) + "deg) scaleY(" + (1 - knife.press * 0.1) + ")";
-    PAINT.drawKnife(knifeCtx, knifeEl.width / PAINT.KNIFE_BOX.width, STIR.knifeFor(b.history.length),
-      b.paint.bladeColors(9), b.paint.coat());
+      + (place.top + knife.y * place.radius) + "px) rotate(" + -knife.angle + "deg)";
+    PAINT.drawKnife(knifeCtx, STIR.knifeFor(p.history.length).load * p.paint.coat(), p.paint.bladePaint());
   }
 
-  function showBowlPaint() {
-    fitKnife();
-    bowl().paint.redraw();
+  function showPalette() {
+    refit();
+    fitCanvases();
+    palette().paint.redraw();
     wake();
   }
 
@@ -578,6 +628,23 @@
     }
   }
 
+  // The direction from the working edge to the handle.
+  function knifeAxis() {
+    const angle = knife.angle * Math.PI / 180;
+    return { x: Math.sin(angle), y: Math.cos(angle) };
+  }
+
+  // Turns the handle in line with the stroke, so the edge pushes or pulls the paint broadside.
+  function turnKnife(dx, dy, dist) {
+    const along = (dx + dy) / dist;
+    let wanted = KNIFE_ANGLE;
+    // Straight across, both ways of holding it are as good: keep the hand where it is.
+    if (Math.abs(along) < 0.3) wanted = knife.angle;
+    else wanted = Math.atan2(dx * along, dy * along) * 180 / Math.PI;
+    wanted = Math.max(KNIFE_ANGLE - KNIFE_TURN, Math.min(KNIFE_ANGLE + KNIFE_TURN, wanted));
+    knife.angle += (wanted - knife.angle) * (1 - Math.exp(-dist / 0.14));
+  }
+
   // Follows `to` with the time constant `lag` in seconds; returns whether it is still moving.
   function follow(to, lag, dt) {
     const step = lag > 0 ? 1 - Math.exp(-dt / lag) : 1;
@@ -585,23 +652,15 @@
     knife.x += (to.x - knife.x) * step;
     knife.y += (to.y - knife.y) * step;
     if (Math.hypot(to.x - knife.x, to.y - knife.y) < 0.004) { knife.x = to.x; knife.y = to.y; }
-    const dx = knife.x - from.x;
-    const dy = knife.y - from.y;
-    const dist = Math.hypot(dx, dy);
-    if (knife.down) {
-      const b = bowl();
-      b.paint.smear(from.x, from.y, knife.x, knife.y, STIR.knifeFor(b.history.length), STIR.progress(b));
-      if (dist > 0.003) {
-        const lean = 1 - Math.exp(-dt / 0.07);
-        knife.tilt += (dx / dist * 26 - knife.tilt) * lean;
-        knife.press += (Math.abs(dy) / dist - knife.press) * lean;
-      }
-    } else {
-      knife.tilt *= 1 - step;
-      knife.press *= 1 - step;
-    }
     const moving = knife.x !== to.x || knife.y !== to.y;
-    if (!moving && !knife.down) { knife.tilt = 0; knife.press = 0; }
+    if (knife.down) {
+      const dist = Math.hypot(knife.x - from.x, knife.y - from.y);
+      if (dist > 0) turnKnife(knife.x - from.x, knife.y - from.y, dist);
+      const p = palette();
+      p.paint.smear(from.x, from.y, knife.x, knife.y, knifeAxis(), STIR.progress(p));
+    } else {
+      knife.angle = moving ? knife.angle + (KNIFE_ANGLE - knife.angle) * step : KNIFE_ANGLE;
+    }
     return moving;
   }
 
@@ -613,31 +672,39 @@
     lastTick = now;
     const still = KIDS.reducedMotion.matches;
     if (glide) stepGlide(dt);
-    const b = bowl();
-    const lag = STIR.knifeFor(b.history.length).lag;
+    const p = palette();
+    const lag = STIR.knifeFor(p.history.length).lag;
     let busy;
     if (finger) busy = follow(finger, still ? 0 : lag, dt);
     else if (glide) busy = follow(glide, knife.down ? lag * 0.4 : 0.05, dt);
     else busy = follow(KNIFE_REST, still ? 0 : 0.09, dt);
-    busy = b.paint.tick(still ? Infinity : dt, STIR.progress(b), Boolean(finger || glide)) || busy || Boolean(glide);
-    b.paint.draw(paintCtx);
+    busy = p.paint.tick(still ? Infinity : dt, STIR.progress(p)) || busy || Boolean(glide);
+    p.paint.draw(paintCtx);
     drawKnife();
     if (busy) frame = requestAnimationFrame(tick);
   }
 
   // Every way of stirring ends up here: moves the finger and counts the distance.
   function strokeTo(from, to) {
-    const b = bowl();
-    const wasLoose = STIR.needsMixing(b);
-    const inside = STIR.stroke(b, from.x, from.y, to.x, to.y);
-    if (inside > 0) scrape(b.history.length);
+    const p = palette();
+    const wasLoose = STIR.needsMixing(p);
+    const axis = knifeAxis();
+    const inside = STIR.stroke(p, from.x, from.y, to.x, to.y,
+      (x, y) => p.paint.touches(x, y, axis));
+    if (inside > 0) scrape(p.history.length);
     if (wasLoose) {
-      if (STIR.isMixed(b)) mixDone();
+      if (STIR.isMixed(p)) mixDone();
       else if (inside > 0) armNudge();
     }
+    return inside;
   }
 
-  function toBowl(e) {
+  function toPage(spot) {
+    measure();
+    return { x: place.x + spot.x * place.radius, y: place.y + spot.y * place.radius };
+  }
+
+  function toPalette(e) {
     return { x: (e.clientX - place.x) / place.radius, y: (e.clientY - place.y) / place.radius };
   }
 
@@ -646,7 +713,7 @@
     e.preventDefault();
     endGlide();
     measure();
-    const at = toBowl(e);
+    const at = toPalette(e);
     finger = { id: e.pointerId, x: at.x, y: at.y, startX: e.clientX, startY: e.clientY, moved: false };
     stageEl.setPointerCapture(e.pointerId);
     knife.x = at.x;
@@ -660,7 +727,7 @@
     if (!finger || e.pointerId !== finger.id) return;
     if (!finger.moved && Math.hypot(e.clientX - finger.startX, e.clientY - finger.startY) < DRAG_START_PX) return;
     finger.moved = true;
-    const at = toBowl(e);
+    const at = toPalette(e);
     if (Math.hypot(at.x - finger.x, at.y - finger.y) < STIR.MIN_STEP) return;
     const from = { x: finger.x, y: finger.y };
     finger.x = at.x;
@@ -692,9 +759,9 @@
     if (glide) putKnifeDown();
   }
 
-  function startGlide(path, speed, length) {
-    const at = path(0);
-    glide = { path, speed, left: length, u: 0, x: at.x, y: at.y };
+  function startGlide(plan) {
+    const at = plan.path(0);
+    glide = Object.assign({ u: 0, traveled: 0, x: at.x, y: at.y }, plan);
     knife.down = false;
     if (KIDS.reducedMotion.matches) {
       // The whole stroke at once: no motion, but the smear is there.
@@ -712,57 +779,57 @@
       knife.down = true;
     }
     const g = glide;
-    let budget = Math.min(g.left, g.speed * dt);
+    let budget = g.speed * dt;
     // Small pieces, so a fast swirl stays round and is measured along its curve.
-    while (budget > 1e-6 && glide === g) {
+    while (budget > 0 && glide === g) {
       const at = g.path(g.u + 0.04);
       const from = { x: g.x, y: g.y };
       const dist = Math.hypot(at.x - from.x, at.y - from.y);
       g.u += 0.04;
       g.x = at.x;
       g.y = at.y;
-      g.left -= dist;
+      g.traveled += dist;
       budget -= dist;
-      strokeTo(from, at);
-      if (g.left <= 1e-6 || (g.untilMixed && !STIR.needsMixing(bowl()))) putKnifeDown();
+      g.left -= strokeTo(from, at);
+      if (g.untilMixed && STIR.needsMixing(palette()) && g.traveled > g.limit) {
+        // The swirl found too little paint to get there; the child asked for the result.
+        STIR.finish(palette());
+        mixDone();
+      }
+      if (g.left <= 0 || g.traveled > g.limit || (g.untilMixed && !STIR.needsMixing(palette()))) putKnifeDown();
     }
   }
 
-  // Through the tapped spot and across the middle, turning back at the edge of the paint.
+  // From the tapped spot across the middle and back, until one stroke's worth touched paint.
   function strokeOnTap(tap) {
-    const b = bowl();
-    if (!b.history.length) return;
-    const edge = STIR.paintRadius(b.history.length) * 0.85;
+    if (!palette().history.length) return;
+    const edge = STIR.PAINT_AREA * 0.8;
     const far = Math.hypot(tap.x, tap.y);
-    const dir = far > 0.05 ? { x: -tap.x / far, y: -tap.y / far } : { x: 0.8, y: -0.6 };
+    const dir = far > 0.05 ? { x: tap.x / far, y: tap.y / far } : { x: 0.7, y: 0.7 };
     const start = Math.min(far, edge);
     const path = (u) => {
-      // Distance from the tapped side, folded back and forth between the two edges.
       const along = (edge - start + u) % (4 * edge);
       const at = along <= 2 * edge ? edge - along : along - 3 * edge;
-      return { x: -dir.x * at, y: -dir.y * at };
+      // A slight bow, so the way back crosses fresh paint.
+      const bow = 0.14 * Math.sin(u * 2.2);
+      return { x: dir.x * at - dir.y * bow, y: dir.y * at + dir.x * bow };
     };
-    startGlide(path, STIR.STROKE / TAP_STROKE_S, STIR.STROKE);
+    startGlide({ path, speed: STIR.STROKE / TAP_STROKE_S, left: STIR.STROKE, limit: STIR.STROKE * 3 });
   }
 
   function mixAll() {
-    const b = bowl();
-    if (!STIR.needsMixing(b) || glide && glide.untilMixed) return;
+    const p = palette();
+    if (!STIR.needsMixing(p) || (glide && glide.untilMixed)) return;
     putKnifeDown();
-    if (KIDS.reducedMotion.matches) {
-      STIR.finish(b);
-      mixDone();
-      return;
-    }
-    const size = STIR.paintRadius(b.history.length) * 0.72;
-    const swirl = (u) => ({
-      x: Math.cos(u * 2.6) * size * (0.62 + 0.38 * Math.sin(u * 1.1)),
-      y: Math.sin(u * 2.6) * size * (0.62 + 0.38 * Math.sin(u * 1.1)),
-    });
-    const work = STIR.neededWork(b) * (1 - STIR.progress(b));
-    startGlide(swirl, work / (0.8 + 0.07 * b.history.length), Infinity);
-    glide.untilMixed = true;
+    const swirl = (u) => {
+      const size = STIR.PAINT_AREA * 0.72 * (0.6 + 0.4 * Math.sin(u * 0.9));
+      return { x: Math.cos(u * 2.6) * size, y: Math.sin(u * 2.6) * size };
+    };
+    const work = STIR.neededWork(p) * (1 - STIR.progress(p));
     armNudge();
+    startGlide({
+      path: swirl, speed: work / (0.8 + 0.07 * p.history.length), left: Infinity, limit: work * 3, untilMixed: true,
+    });
   }
 
   // ---- a gentle reminder when unmixed paint is left alone ------------------------------------
@@ -771,7 +838,7 @@
     clearTimeout(nudgeTimer);
     btnMix.classList.remove("is-nudging");
     knifeEl.classList.remove("is-nudging");
-    if (mode === "book" || !STIR.needsMixing(bowl())) return;
+    if (mode === "book" || !STIR.needsMixing(palette())) return;
     nudgeTimer = setTimeout(() => {
       btnMix.classList.add("is-nudging");
       knifeEl.classList.add("is-nudging");
@@ -779,11 +846,17 @@
     }, NUDGE_AFTER_MS);
   }
 
+  // Thick paint leaving the tube: two short, low sounds, softer than a drop's "pop".
+  function squelch() {
+    KIDS.tone(210, 120, 0, 0.2, "sine", 0.2);
+    KIDS.tone(330, 170, 0.12, 0.16, "sine", 0.1);
+  }
+
   // ---- the scraping sound: soft filtered noise that dies out by itself ------------------------
 
   let scraper = null;
 
-  function scrape(drops) {
+  function scrape(squeezes) {
     const ctx = KIDS.audio();
     if (!ctx) return;
     if (!scraper) {
@@ -804,7 +877,7 @@
     }
     // Thicker paint sounds lower. Each movement fades out by itself, so silence needs no event.
     const now = ctx.currentTime;
-    scraper.filter.frequency.setTargetAtTime(1500 - 75 * drops, now, 0.05);
+    scraper.filter.frequency.setTargetAtTime(1500 - 75 * squeezes, now, 0.05);
     scraper.gain.gain.cancelScheduledValues(now);
     scraper.gain.gain.setTargetAtTime(0.07, now, 0.03);
     scraper.gain.gain.setTargetAtTime(0, now + 0.09, 0.05);
@@ -819,91 +892,101 @@
     source.stop(ctx.currentTime + 0.2);
   }
 
-  // ---- paint pots: tap to pour, or drag a drop onto the bowl ------------------------------------
+  // ---- paint tubes: tap to squeeze, or drag the tube over the palette --------------------------
 
-  function overBowl(x, y) {
-    const c = KIDS.centerOf(bowlEl);
-    return Math.hypot(x - c.x, y - c.y) <= bowlEl.getBoundingClientRect().width / 2;
+  // Null beside the palette and over its thumb hole. At the rim the paint lands a bit further in.
+  function spotUnder(x, y) {
+    const at = { x: (x - place.x) / place.radius, y: (y - place.y) / place.radius };
+    if (!STIR.onPalette(at.x, at.y)) return null;
+    const pull = Math.min(1, (STIR.PAINT_AREA - 0.1) / Math.hypot(at.x, at.y));
+    return { x: at.x * pull, y: at.y * pull };
   }
 
-  function buildPot(pigment) {
+  function buildTube(pigment) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "pot";
+    btn.className = "tube";
     btn.dataset.pigment = pigment;
-    btn.style.setProperty("--pigment", hex(MIX.PIGMENT_RGB[pigment]));
-    const jar = document.createElement("span");
-    jar.className = "jar";
-    jar.setAttribute("aria-hidden", "true");
-    const lid = document.createElement("span");
-    lid.className = "jar-lid";
-    const body = document.createElement("span");
-    body.className = "jar-body";
-    jar.append(lid, body);
+    const art = makeTube(pigment);
+    const holder = document.createElement("span");
+    holder.className = "tube-holder";
+    holder.append(art);
     const label = document.createElement("span");
-    label.className = "pot-name";
-    btn.append(jar, label);
+    label.className = "tube-name";
+    btn.append(holder, label);
 
     let drag = null;
     btn.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ghost: null };
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, tube: null };
     });
     btn.addEventListener("pointermove", (e) => {
       if (!drag || e.pointerId !== drag.id) return;
-      if (!drag.ghost) {
+      if (!drag.tube) {
         if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < DRAG_START_PX) return;
         btn.setPointerCapture(e.pointerId);
-        drag.ghost = makeDroplet(pigment);
+        drag.tube = pickUpTube(pigment);
+        measure();
       }
-      placeDroplet(drag.ghost, e.clientX, e.clientY - 28);
-      bowlEl.classList.toggle("is-drop-target", overBowl(e.clientX, e.clientY));
+      placeTube(drag.tube, e.clientX, e.clientY);
+      paletteEl.classList.toggle("is-target", Boolean(spotUnder(e.clientX, e.clientY)));
     });
     const endDrag = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
-      const ghost = drag.ghost;
+      const tube = drag.tube;
       drag = null;
-      if (!ghost) return; // a plain tap: the click handler pours
+      if (!tube) return; // a plain tap: the click handler squeezes
       suppressClickUntil = performance.now() + 400;
-      ghost.remove();
-      bowlEl.classList.remove("is-drop-target");
-      if (e.type === "pointerup" && overBowl(e.clientX, e.clientY)) {
-        if (room() <= 0) bowlFull(); else addDrop(pigment);
+      paletteEl.classList.remove("is-target");
+      const spot = e.type === "pointerup" && mode !== "book" ? spotUnder(e.clientX, e.clientY) : null;
+      if (!spot || room() <= 0) {
+        tube.remove();
+        if (spot) paletteFull();
+        return;
       }
+      if (KIDS.reducedMotion.matches) tube.remove();
+      else squeezeAndPutAway(tube);
+      addPaint(pigment, spot);
     };
     btn.addEventListener("pointerup", endDrag);
     btn.addEventListener("pointercancel", endDrag);
     btn.addEventListener("click", () => {
       if (performance.now() < suppressClickUntil) return;
-      pourFromPot(pigment, jar);
+      squeezeFrom(pigment, art);
     });
 
-    potButtons[pigment] = btn;
+    tubeButtons[pigment] = btn;
     return btn;
   }
 
   // ---- wiring ---------------------------------------------------------------------------------
 
-  shelfEl.replaceChildren(...MIX.PIGMENTS.map(buildPot));
+  shelfEl.replaceChildren(...MIX.PIGMENTS.map(buildTube));
 
   document.querySelectorAll(".mode").forEach((tab) => {
     tab.addEventListener("click", () => setMode(tab.dataset.mode));
   });
-  paintEl.width = PAINT.GRID;
-  paintEl.height = PAINT.GRID;
-  // A child also grabs the knife by its handle, which reaches out of the bowl.
-  bowlEl.addEventListener("pointerdown", grabKnife);
+  paintEl.width = PAINT.FINE;
+  paintEl.height = PAINT.FINE;
+  // A child also grabs the knife by its handle, which reaches off the palette.
+  paletteEl.addEventListener("pointerdown", grabKnife);
   knifeEl.addEventListener("pointerdown", grabKnife);
   stageEl.addEventListener("pointermove", dragKnife);
   ["pointerup", "pointercancel", "lostpointercapture"].forEach((type) => stageEl.addEventListener(type, releaseKnife));
-  window.addEventListener("resize", () => {
+  const refit = KIDS.fitSquare($("paletteBox"), paletteEl, "--palette-size");
+  const onResize = () => {
     putKnifeDown();
-    if (mode !== "book") showBowlPaint();
-  });
+    if (mode !== "book") showPalette();
+  };
+  window.addEventListener("resize", onResize);
+  // The palette also changes size when the text or the buttons under it do.
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => { if (mode !== "book") showPalette(); }).observe(paletteEl);
+  }
   document.addEventListener("visibilitychange", () => { if (document.hidden) putKnifeDown(); });
   btnMix.addEventListener("click", mixAll);
-  btnUndo.addEventListener("click", undoDrop);
-  btnEmpty.addEventListener("click", emptyBowl);
+  btnUndo.addEventListener("click", undoPaint);
+  btnEmpty.addEventListener("click", clearPalette);
   btnHint.addEventListener("click", showHint);
   btnNext.addEventListener("click", nextLevel);
   $("btnReset").addEventListener("click", () => {
@@ -914,7 +997,7 @@
     levelIndex = 0;
     matched = false;
     hintShown = false;
-    bowls.challenge = newBowl();
+    palettes.challenge = newPalette();
     renderMode();
   });
 

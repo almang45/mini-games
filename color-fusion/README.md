@@ -3,23 +3,24 @@
 A paint-mixing toy for young kids. It's static HTML/CSS/JS with no build step
 and no server: open `index.html` directly in a browser.
 
-There are five paint pots: red, yellow, blue, white and black. Tap a pot, or
-drag a drop from it onto the bowl. Drops land as separate blobs, and the child
-mixes them with a palette knife. Once the paint is one color, the game says its
+There are five tubes of oil paint: red, yellow, blue, white and black. Tap a
+tube, or drag it over the palette, to squeeze out a thick dollop. The child mixes
+the dollops with a palette knife. Once the paint is one color, the game says its
 name aloud, in Indonesian or English, so kids who can't read yet can play too.
-**Ups** removes the last drop and **Kosongkan** empties the bowl. The bowl
-holds at most 12 drops.
+**Ups** takes back the last squeeze and **Kosongkan** clears the palette. The
+palette holds at most 12 squeezes.
 
-- **The palette knife:** drag it through the paint (or tap the bowl for one
+- **The palette knife:** drag it through the paint (or tap the palette for one
   stroke, or press **Aduk** to mix it all). The blade picks paint up and lays it
-  down in streaks and ridges that blend step by step. The more drops, the bigger
-  the knife, the thicker the paint on its blade and the slower it moves.
+  down in streaks and thick ridges that blend step by step. The knife always
+  keeps its size; with more paint, more of it sits on the blade and the knife
+  follows the finger more slowly.
 - **Bebas (free play):** mix anything. A mix that lands on one of the 28
   named colors is added to the color book.
 - **Tantangan (challenges):** 21 levels in four stages: secondary colors,
   tints and shades, 2:1 ratios, then three or more pigments. Each stage
-  puts only the pots it needs on the shelf. **Petunjuk** (hint) shows the
-  recipe as colored dots, makes those pots bounce, and reads the recipe
+  puts only the tubes it needs on the shelf. **Petunjuk** (hint) shows the
+  recipe as colored dots, makes those tubes bounce, and reads the recipe
   aloud. Each level unlocks once the one before it is cleared.
 - **Buku Warna (color book):** every named color found so far, with its
   recipe. Tap a color to hear its name and recipe.
@@ -42,7 +43,7 @@ what kids learn in art class. `js/mix.js` mixes in RYB instead:
    yellow + blue = green, red + blue = purple and all three = brown. Only
    the ratio matters, so 2 red + 2 yellow is the same orange as 1 + 1.
 2. White and black then tint or shade that hue according to their share of
-   all the drops in the bowl.
+   all the squeezes on the palette.
 
 A mix counts as a named color when its OKLab distance to that color is at
 most `MATCH_DISTANCE` (0.03). Within `NEAR_DISTANCE` (0.07), the game shows
@@ -55,32 +56,34 @@ different colors.
 
 `js/stir.js` decides when a mix is done; the color itself always comes from
 `js/mix.js`. Only the distance the finger moves inside the paint counts, so
-holding still does nothing. A stroke is one bowl radius long: 2 drops take 2.4
-strokes and 12 drops take 7.9. A color is named, added to the book and compared
+holding still does nothing. A stroke is 0.8 of half the palette's width: 2 squeezes
+take 2.4 strokes and 12 squeezes take 7.9. A color is named, added to the book and compared
 with the challenge only once its mix is done.
 
 - One pigment alone has nothing to blend, so it is done at once.
-- A drop added to a finished mix is a new blob on top of the old color. That
-  takes about 2.5 to 3.5 strokes, however many drops are underneath.
-- **Ups** takes a blob out of an unfinished mix and leaves the rest as it is. In
-  a finished mix the bowl takes the color of the drops that are left.
+- Paint added to a finished mix is a new dollop on top of the old color. That
+  takes about 2.5 to 3.5 strokes, however much paint is underneath.
+- **Ups** takes the last squeeze out of an unfinished mix and leaves the rest as
+  it is. In a finished mix the paint takes the color of the squeezes that are left.
 - With "reduce motion" on, the paint still smears under the finger, but nothing
   moves by itself and **Aduk** shows the result at once.
 
-`js/paint.js` draws the paint as a 160×160 grid of cells that the browser scales
-to the bowl, so a frame costs the same on every screen. The animation loop stops
-as soon as nothing moves.
+`js/paint.js` keeps the paint in two grids: 220×220 cells for the pigments and
+440×440 for the paint's thickness, which gives the ridges, highlights and shadows.
+The browser scales them to the palette, so a frame costs about the same on every
+screen. The ridges stay after the mix is done; only the color evens out. The
+animation loop stops as soon as nothing moves.
 
 ## Project layout
 
 ```
-index.html          page shell: top bar, mode tabs, bowl, color book, pot shelf
+index.html          page shell: top bar, mode tabs, palette, color book, tube shelf
 css/style.css       game styling, including the landscape-phone layout
 favicon.svg         three overlapping primaries with their mixes
 js/mix.js           pure mixing model, named colors and levels (no DOM)
-js/stir.js          pure mixing progress and knife size per drop count (no DOM)
-js/paint.js         draws the paint and the knife on canvas
-js/app.js           controller: pots, knife (drag, tap, button), modes, saving
+js/stir.js          pure mixing progress, knife load and palette shape (no DOM)
+js/paint.js         draws the paint, the palette and the knife on canvas
+js/app.js           controller: tubes, knife (drag, tap, button), modes, saving
 js/test/*.test.js   plain Node test scripts
 ```
 
@@ -109,11 +112,11 @@ button mutes both.
 ## Verification
 
 Besides the unit tests, the UI was checked with a scripted Playwright run
-against a local server. The run covered tap and drag pours (including a drag
-released away from the bowl), undo and empty, the 12-drop limit, clearing a
-challenge, the hint, keeping separate bowls per tab, the color book, the
+against a local server. The run covered squeezing by tap and by drag (including a drag
+released beside the palette), undo and clear, the 12-squeeze limit, clearing a
+challenge, the hint, keeping separate palettes per tab, the color book, the
 language switch and progress surviving a reload. It also confirmed that the
-page fits without scrolling, and that the pot shelf never covers the bowl,
+page fits without scrolling, and that the tube shelf never covers the palette,
 on tablets and phones in both orientations, down to 360×640 and 667×375. For
 the palette knife it also covered mixing by dragging, by tapping and by keyboard,
 switching tabs in the middle of a mix, reduced motion, and a cancelled touch, a
