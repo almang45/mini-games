@@ -54,13 +54,15 @@
 .actions .action {
   flex-direction: column;
   gap: 3px;
-  min-width: 58px;
+  min-width: 64px;
   min-height: 64px;
   padding: 6px 5px;
   border-radius: 20px;
   font-size: 0.78rem;
   font-weight: 800;
 }
+/* Emptying the palette can't be taken back, so it keeps its distance from taking one squeeze off. */
+#btnUndo { margin-right: 10px; }
 .actions .action--mix {
   min-width: 76px;
   background: #f6c318;
@@ -71,7 +73,8 @@
 
 @media (max-width: 400px) {
   .actions { gap: 4px; flex-wrap: nowrap; }
-  .actions .action { min-width: 50px; padding: 6px 3px; font-size: 0.72rem; }
+  .actions .action { padding: 6px 2px; font-size: 0.72rem; }
+  #btnUndo { margin-right: 8px; }
   .actions .action--mix { min-width: 66px; font-size: 0.95rem; }
 }
 
@@ -458,7 +461,7 @@
 }
 
 /* Wide screens: the color name and the buttons sit beside the palette, which gets the height. */
-@media (orientation: landscape) and (min-width: 600px) {
+@media (orientation: landscape) and (min-width: 600px), (orientation: landscape) and (max-height: 520px) {
   .play {
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
@@ -495,7 +498,7 @@
   .readout { width: clamp(200px, 26vw, 260px); gap: 4px; }
   .mix-name { font-size: 1.4rem; }
   .actions { gap: 4px; }
-  .actions .action { min-width: 52px; padding: 6px 4px; font-size: 0.72rem; }
+  .actions .action { padding: 6px 2px; font-size: 0.72rem; }
   .actions .action--mix { min-width: 64px; }
   .shelf {
     grid-area: shelf;
@@ -510,4 +513,24 @@
     border-left: 3px solid var(--ink);
     border-radius: 24px 0 0 24px;
   }
+}
+
+/* Small landscape phones: two columns of buttons leave the palette its room. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 699px) {
+  :root { --tube: 52px; }
+  .app { gap: 6px; padding-top: 8px; padding-left: 10px; }
+  .back-link { font-size: 0; padding: 6px 11px; }
+  .back-link::before { content: "←"; font-size: 1rem; }
+  .mode { min-height: 34px; padding: 4px 7px; font-size: 0.78rem; gap: 4px; }
+  .levels { padding: 3px 4px; }
+  .shelf { gap: 4px 6px; padding: 6px 8px; }
+  .play { column-gap: 8px; }
+  .target { width: 64px; }
+  .readout { width: 148px; }
+  .mix-name { font-size: 1.05rem; text-align: center; }
+  .actions { flex-wrap: wrap; row-gap: 8px; }
+  .actions .action--mix { min-width: 64px; }
+  .stage { gap: 6px; }
+  /* A level that was solved before: going on matters more than its hint. */
+  #btnHint:has(~ #btnNext:not([hidden])) { display: none; }
 }

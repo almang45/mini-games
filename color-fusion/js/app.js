@@ -1,4 +1,4 @@
-// Color Fusion controller: wires the colors (js/mix.js), the mixing progress (js/stir.js) and
+// Color Fusion controller: wires the colors (js/mix.js), the paint on the palette (js/stir.js) and
 // the drawn paint, palette and knife (js/paint.js) to the paint tubes, the three modes and saved
 // progress in index.html. Speech, sound effects, the header
 // toggles and confetti come from shared/kids/kids.js.
@@ -13,16 +13,17 @@
   const STORE_KEY = "color-fusion.v1";
   const REACH_MS = 300;
   const SQUEEZE_MS = 480;
+  const SQUEEZE_S = 0.45;
+  const LOOK_EVERY = 0.1; // half palettes
   const DRAG_START_PX = 10;
   const FLASH_MS = 1400;
   const NUDGE_AFTER_MS = 5000;
   const TAP_STROKE_S = 0.4;
   // Where the resting knife's edge lies, in half palettes: just outside the paint area.
   const KNIFE_REST = { x: 0.56, y: 0.56 };
-  // The handle's angle, from straight down (0) towards the right (90), and how far it may turn.
-  const KNIFE_ANGLE = 45;
-  const KNIFE_TURN = 38;
-  const MAX_PIXEL_RATIO = 2;
+  // Sharp on every phone, while the paint's canvas stays affordable on a large tablet.
+  const MAX_PIXEL_RATIO = 3;
+  const MAX_PAINT_PX = 1100;
 
   const STRINGS = {
     id: {
@@ -109,11 +110,9 @@
 
   // ---- state ----------------------------------------------------------------------
 
-  const newPalette = () => Object.assign(STIR.createMix(), { paint: PAINT.createPaint() });
-
   // Free play and challenges each keep their own palette, so peeking at the other tab
   // doesn't throw away a mix, finished or not.
-  const palettes = { free: newPalette(), challenge: newPalette() };
+  const palettes = { free: STIR.createMix(), challenge: STIR.createMix() };
   let mode = "free";
   let levelIndex = firstOpenLevel();
   let matched = false;
@@ -271,10 +270,9 @@
   function addPaint(pigment, spot) {
     const p = palette();
     const wasLoose = STIR.needsMixing(p);
-    if (!STIR.add(p, pigment)) { paletteFull(); return; }
+    if (!STIR.squeeze(p, pigment, spot)) { paletteFull(); return; }
     squelch();
     endGlide();
-    p.paint.squeeze(pigment, p.recipe, spot);
     if (STIR.isMixed(p)) { mixDone(); return; }
     renderPalette();
     wake();
@@ -283,17 +281,16 @@
 
   function undoPaint() {
     const p = palette();
-    const pigment = STIR.undo(p);
-    if (!pigment) return;
+    if (!p.history.length) return;
     endGlide();
-    p.paint.takeBack(pigment, p.recipe);
+    STIR.undo(p);
     if (!STIR.needsMixing(p)) { mixDone(); return; }
     renderPalette();
     wake();
   }
 
   function clearPalette() {
-    palettes[mode] = newPalette();
+    palettes[mode] = STIR.createMix();
     putKnifeDown();
     KIDS.stopSpeech();
     renderPalette();
@@ -310,10 +307,10 @@
     return { text: t("mystery"), quiet: false, named: null };
   }
 
-  // The palette holds one blended color (or nothing, after the last undo): name it and judge it.
+  // Most of the paint is blended (or none is left, after the last undo): name the color and judge
+  // it. The paint stays as streaky as the child left it.
   function mixDone() {
     const rgb = MIX.mixRecipe(palette().recipe);
-    palette().paint.settle(palette().recipe);
     const info = renderPalette();
     wake();
     if (!rgb) { KIDS.stopSpeech(); return; }
@@ -360,7 +357,7 @@
     levelIndex = i;
     matched = false;
     hintShown = false;
-    palettes.challenge = newPalette();
+    palettes.challenge = STIR.createMix();
     putKnifeDown();
     renderPlay();
     KIDS.speak(t("letsMake", { name: colorName(level().target) }), 200);
@@ -411,7 +408,7 @@
     const p = palette();
     const info = describe(p);
     // Not `disabled`: that would drop keyboard focus the moment the mix is done.
-    btnMix.setAttribute("aria-disabled", String(!STIR.needsMixing(p)));
+    btnMix.setAttribute("aria-disabled", String(p.even));
     armNudge();
     mixNameEl.textContent = info.text;
     mixNameEl.classList.toggle("is-quiet", info.quiet);
@@ -551,6 +548,7 @@
   function setMode(next) {
     if (next === mode) return;
     mode = next;
+    armNudge();
     KIDS.stopSpeech();
     putKnifeDown();
     renderMode();
@@ -566,18 +564,19 @@
   const knifeCtx = knifeEl.getContext("2d");
   const paintCtx = paintEl.getContext("2d");
   const boardCtx = boardEl.getContext("2d");
-  const knife = { x: KNIFE_REST.x, y: KNIFE_REST.y, angle: KNIFE_ANGLE, down: false };
+  const knife = { x: KNIFE_REST.x, y: KNIFE_REST.y, angle: STIR.KNIFE_ANGLE, down: false };
   let place = null; // the palette's middle and half its size, in page and in stage pixels
   let finger = null; // the pointer dragging the knife, or null
   let glide = null; // strokes the game makes itself, after a tap or the mix button
   let frame = 0;
   let lastTick = 0;
   let nudgeTimer = 0;
+  let sinceLook = 0; // how far the knife stirred since the paint was last judged
 
   function measure() {
     const paint = paintEl.getBoundingClientRect();
     const stage = stageEl.getBoundingClientRect();
-    const radius = paint.width / 2 / PAINT.SPAN;
+    const radius = paint.width / 2 / STIR.SPAN;
     place = {
       radius,
       x: paint.left + paint.width / 2,
@@ -593,6 +592,8 @@
     boardEl.width = Math.round(boardEl.clientWidth * Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
     boardEl.height = boardEl.width;
     PAINT.drawPalette(boardCtx);
+    paintEl.width = Math.min(MAX_PAINT_PX, boardEl.width);
+    paintEl.height = paintEl.width;
     const box = PAINT.KNIFE_BOX;
     const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
     const width = box.width * place.radius;
@@ -608,16 +609,15 @@
 
   function drawKnife() {
     if (!place || !place.radius) return;
-    const p = palette();
     knifeEl.style.transform = "translate(" + (place.left + knife.x * place.radius) + "px, "
       + (place.top + knife.y * place.radius) + "px) rotate(" + -knife.angle + "deg)";
-    PAINT.drawKnife(knifeCtx, STIR.knifeFor(p.history.length).load * p.paint.coat(), p.paint.bladePaint());
+    PAINT.drawKnife(knifeCtx, palette());
   }
 
   function showPalette() {
     refit();
     fitCanvases();
-    palette().paint.redraw();
+    STIR.redraw(palette());
     wake();
   }
 
@@ -634,17 +634,6 @@
     return { x: Math.sin(angle), y: Math.cos(angle) };
   }
 
-  // Turns the handle in line with the stroke, so the edge pushes or pulls the paint broadside.
-  function turnKnife(dx, dy, dist) {
-    const along = (dx + dy) / dist;
-    let wanted = KNIFE_ANGLE;
-    // Straight across, both ways of holding it are as good: keep the hand where it is.
-    if (Math.abs(along) < 0.3) wanted = knife.angle;
-    else wanted = Math.atan2(dx * along, dy * along) * 180 / Math.PI;
-    wanted = Math.max(KNIFE_ANGLE - KNIFE_TURN, Math.min(KNIFE_ANGLE + KNIFE_TURN, wanted));
-    knife.angle += (wanted - knife.angle) * (1 - Math.exp(-dist / 0.14));
-  }
-
   // Follows `to` with the time constant `lag` in seconds; returns whether it is still moving.
   function follow(to, lag, dt) {
     const step = lag > 0 ? 1 - Math.exp(-dt / lag) : 1;
@@ -654,12 +643,10 @@
     if (Math.hypot(to.x - knife.x, to.y - knife.y) < 0.004) { knife.x = to.x; knife.y = to.y; }
     const moving = knife.x !== to.x || knife.y !== to.y;
     if (knife.down) {
-      const dist = Math.hypot(knife.x - from.x, knife.y - from.y);
-      if (dist > 0) turnKnife(knife.x - from.x, knife.y - from.y, dist);
-      const p = palette();
-      p.paint.smear(from.x, from.y, knife.x, knife.y, knifeAxis(), STIR.progress(p));
+      knife.angle = STIR.turnKnife(knife.angle, knife.x - from.x, knife.y - from.y);
+      stir(from);
     } else {
-      knife.angle = moving ? knife.angle + (KNIFE_ANGLE - knife.angle) * step : KNIFE_ANGLE;
+      knife.angle = moving ? knife.angle + (STIR.KNIFE_ANGLE - knife.angle) * step : STIR.KNIFE_ANGLE;
     }
     return moving;
   }
@@ -676,25 +663,29 @@
     const lag = STIR.knifeFor(p.history.length).lag;
     let busy;
     if (finger) busy = follow(finger, still ? 0 : lag, dt);
-    else if (glide) busy = follow(glide, knife.down ? lag * 0.4 : 0.05, dt);
+    else if (glide) busy = follow(glide, knife.down ? 0 : 0.05, dt);
     else busy = follow(KNIFE_REST, still ? 0 : 0.09, dt);
-    busy = p.paint.tick(still ? Infinity : dt, STIR.progress(p)) || busy || Boolean(glide);
-    p.paint.draw(paintCtx);
+    busy = STIR.grow(p, still ? 1 : dt / SQUEEZE_S) || busy || Boolean(glide);
+    PAINT.drawPaint(paintCtx, p);
     drawKnife();
-    if (busy) frame = requestAnimationFrame(tick);
+    // Ending a stroke above may have asked for the next frame already.
+    if (busy && !frame) frame = requestAnimationFrame(tick);
   }
 
-  // Every way of stirring ends up here: moves the finger and counts the distance.
-  function strokeTo(from, to) {
+  // The knife went from one spot to where it is now: moves the paint, and looks whether it is
+  // blended enough by now.
+  function stir(from) {
     const p = palette();
-    const wasLoose = STIR.needsMixing(p);
-    const axis = knifeAxis();
-    const inside = STIR.stroke(p, from.x, from.y, to.x, to.y,
-      (x, y) => p.paint.touches(x, y, axis));
-    if (inside > 0) scrape(p.history.length);
-    if (wasLoose) {
-      if (STIR.isMixed(p)) mixDone();
-      else if (inside > 0) armNudge();
+    const inside = STIR.smear(p, from.x, from.y, knife.x, knife.y, knifeAxis());
+    if (inside === 0) return 0;
+    scrape(p.history.length);
+    if (!STIR.needsMixing(p)) return inside;
+    armNudge();
+    sinceLook += inside;
+    // The mix button names the color when its last stroke is done.
+    if (sinceLook >= LOOK_EVERY && !(glide && glide.toTheEnd)) {
+      sinceLook = 0;
+      if (STIR.settle(p)) mixDone();
     }
     return inside;
   }
@@ -729,10 +720,8 @@
     finger.moved = true;
     const at = toPalette(e);
     if (Math.hypot(at.x - finger.x, at.y - finger.y) < STIR.MIN_STEP) return;
-    const from = { x: finger.x, y: finger.y };
     finger.x = at.x;
     finger.y = at.y;
-    strokeTo(from, at);
     wake();
   }
 
@@ -740,8 +729,9 @@
     if (!finger || e.pointerId !== finger.id) return;
     const tap = e.type === "pointerup" && !finger.moved ? { x: finger.x, y: finger.y } : null;
     follow(finger, 0, 0); // thick paint lags: finish the smear up to where the finger let go
+    if (STIR.settle(palette())) mixDone();
     putKnifeDown();
-    if (tap) strokeOnTap(tap);
+    if (tap && palette().history.length) startGlide({ points: STIR.tapStroke(palette(), tap), seconds: TAP_STROKE_S });
   }
 
   // Ends whatever the knife is doing, without finishing any mixing, and lets it slide back.
@@ -759,16 +749,17 @@
     if (glide) putKnifeDown();
   }
 
+  // Runs the knife along `points` in about `seconds`; `toTheEnd` leaves all paint one color.
   function startGlide(plan) {
-    const at = plan.path(0);
-    glide = Object.assign({ u: 0, traveled: 0, x: at.x, y: at.y }, plan);
+    const { points } = plan;
+    const length = points.slice(1).reduce((sum, at, n) => sum + Math.hypot(at.x - points[n].x, at.y - points[n].y), 0);
+    glide = { next: 1, x: points[0].x, y: points[0].y, speed: length / plan.seconds, points, toTheEnd: plan.toTheEnd };
     knife.down = false;
     if (KIDS.reducedMotion.matches) {
       // The whole stroke at once: no motion, but the smear is there.
-      knife.x = at.x;
-      knife.y = at.y;
-      knife.down = true;
-      while (glide) { stepGlide(0.03); if (glide) follow(glide, 0, 0.03); }
+      knife.x = glide.x;
+      knife.y = glide.y;
+      while (glide) stepGlide(0.05);
     }
     wake();
   }
@@ -780,56 +771,36 @@
     }
     const g = glide;
     let budget = g.speed * dt;
-    // Small pieces, so a fast swirl stays round and is measured along its curve.
+    // Point by point, so a fast stroke still goes around its corners.
     while (budget > 0 && glide === g) {
-      const at = g.path(g.u + 0.04);
-      const from = { x: g.x, y: g.y };
-      const dist = Math.hypot(at.x - from.x, at.y - from.y);
-      g.u += 0.04;
-      g.x = at.x;
-      g.y = at.y;
-      g.traveled += dist;
-      budget -= dist;
-      g.left -= strokeTo(from, at);
-      if (g.untilMixed && STIR.needsMixing(palette()) && g.traveled > g.limit) {
-        // The swirl found too little paint to get there; the child asked for the result.
-        STIR.finish(palette());
-        mixDone();
-      }
-      if (g.left <= 0 || g.traveled > g.limit || (g.untilMixed && !STIR.needsMixing(palette()))) putKnifeDown();
+      const to = g.points[g.next];
+      const dist = Math.hypot(to.x - g.x, to.y - g.y);
+      const part = dist > budget ? budget / dist : 1;
+      g.x += (to.x - g.x) * part;
+      g.y += (to.y - g.y) * part;
+      budget -= Math.max(dist, 0.001);
+      if (part === 1) g.next++;
+      follow(g, 0, dt);
+      if (g.next === g.points.length) endStroke(g);
     }
   }
 
-  // From the tapped spot across the middle and back, until one stroke's worth touched paint.
-  function strokeOnTap(tap) {
-    if (!palette().history.length) return;
-    const edge = STIR.PAINT_AREA * 0.8;
-    const far = Math.hypot(tap.x, tap.y);
-    const dir = far > 0.05 ? { x: tap.x / far, y: tap.y / far } : { x: 0.7, y: 0.7 };
-    const start = Math.min(far, edge);
-    const path = (u) => {
-      const along = (edge - start + u) % (4 * edge);
-      const at = along <= 2 * edge ? edge - along : along - 3 * edge;
-      // A slight bow, so the way back crosses fresh paint.
-      const bow = 0.14 * Math.sin(u * 2.2);
-      return { x: dir.x * at - dir.y * bow, y: dir.y * at + dir.x * bow };
-    };
-    startGlide({ path, speed: STIR.STROKE / TAP_STROKE_S, left: STIR.STROKE, limit: STIR.STROKE * 3 });
+  function endStroke(g) {
+    const p = palette();
+    const wasLoose = STIR.needsMixing(p);
+    if (g.toTheEnd) STIR.evenOut(p);
+    else STIR.settle(p);
+    putKnifeDown();
+    if (wasLoose && !STIR.needsMixing(p)) mixDone();
+    else btnMix.setAttribute("aria-disabled", String(p.even));
   }
 
   function mixAll() {
     const p = palette();
-    if (!STIR.needsMixing(p) || (glide && glide.untilMixed)) return;
+    if (p.even || (glide && glide.toTheEnd)) return;
     putKnifeDown();
-    const swirl = (u) => {
-      const size = STIR.PAINT_AREA * 0.72 * (0.6 + 0.4 * Math.sin(u * 0.9));
-      return { x: Math.cos(u * 2.6) * size, y: Math.sin(u * 2.6) * size };
-    };
-    const work = STIR.neededWork(p) * (1 - STIR.progress(p));
     armNudge();
-    startGlide({
-      path: swirl, speed: work / (0.8 + 0.07 * p.history.length), left: Infinity, limit: work * 3, untilMixed: true,
-    });
+    startGlide({ points: STIR.wholeStroke(p), seconds: 1.4 + 0.09 * p.history.length, toTheEnd: true });
   }
 
   // ---- a gentle reminder when unmixed paint is left alone ------------------------------------
@@ -846,7 +817,7 @@
     }, NUDGE_AFTER_MS);
   }
 
-  // Thick paint leaving the tube: two short, low sounds, softer than a drop's "pop".
+  // Thick paint leaving the tube: two short, low sounds, softer than the "pop" elsewhere.
   function squelch() {
     KIDS.tone(210, 120, 0, 0.2, "sine", 0.2);
     KIDS.tone(330, 170, 0.12, 0.16, "sine", 0.1);
@@ -966,8 +937,6 @@
   document.querySelectorAll(".mode").forEach((tab) => {
     tab.addEventListener("click", () => setMode(tab.dataset.mode));
   });
-  paintEl.width = PAINT.FINE;
-  paintEl.height = PAINT.FINE;
   // A child also grabs the knife by its handle, which reaches off the palette.
   paletteEl.addEventListener("pointerdown", grabKnife);
   knifeEl.addEventListener("pointerdown", grabKnife);
@@ -997,7 +966,7 @@
     levelIndex = 0;
     matched = false;
     hintShown = false;
-    palettes.challenge = newPalette();
+    palettes.challenge = STIR.createMix();
     renderMode();
   });
 
