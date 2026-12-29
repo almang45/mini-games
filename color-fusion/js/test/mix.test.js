@@ -69,7 +69,7 @@ const lightness = (rgb) => MIX.toOklab(rgb)[0];
   }
   for (const n of MIX.NAMED) {
     ok(n.id + " is its own nearest name", MIX.nearestNamed(n.rgb).named === n);
-    ok(n.id + " fits in the bowl", MIX.dropCount(n.recipe) >= 1 && MIX.dropCount(n.recipe) <= MIX.MAX_DROPS);
+    ok(n.id + " fits on the palette", MIX.dropCount(n.recipe) >= 1 && MIX.dropCount(n.recipe) <= MIX.MAX_DROPS);
     ok(n.id + " has Indonesian and English names", Boolean(n.name.id) && Boolean(n.name.en));
   }
 })();
