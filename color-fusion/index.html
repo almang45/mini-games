@@ -59,7 +59,7 @@
     <section class="play" id="screenPlay" role="tabpanel">
       <div class="levels" id="levels" hidden></div>
 
-      <div class="stage-frame">
+      <div class="stage-frame" id="stage">
         <div class="stage">
           <div class="target" id="target" hidden>
             <div class="target-swatch" id="targetSwatch"></div>
@@ -69,9 +69,10 @@
           </div>
 
           <div class="bowl" id="bowl">
-            <div class="paint" id="paint"></div>
+            <div class="paint"><canvas id="paint" aria-hidden="true"></canvas></div>
           </div>
         </div>
+        <canvas class="knife" id="knife" aria-hidden="true"></canvas>
       </div>
 
       <div class="readout">
@@ -79,6 +80,15 @@
         <div class="dots" id="drops" role="img"></div>
 
         <div class="actions">
+          <button type="button" class="action action--mix" id="btnMix" aria-disabled="true">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.5 11.5 C9 10.5 4.5 7 3 3 C7 4 11.5 7 13.5 10.5 Z" fill="#fff" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M13 11 L15.2 13.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M15 15 L20 20" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+              <path d="M3 15.5 C5 13.5 7 17.5 9 15.5 M4 20 C6 18 8 22 11 19.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span data-i18n="mix">Aduk</span>
+          </button>
           <button type="button" class="action" id="btnUndo">
             <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M9 7 L4 12 L9 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -118,6 +128,8 @@
 
 <script src="../shared/kids/kids.js"></script>
 <script src="js/mix.js"></script>
+<script src="js/stir.js"></script>
+<script src="js/paint.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

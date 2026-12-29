@@ -57,6 +57,32 @@
   box-shadow: 0 2px 0 rgba(34, 50, 75, 0.24);
 }
 
+/* Icon above word, all in one row, so the 64px mix button fits on the smallest phones. */
+.actions { gap: 6px; }
+.actions .action {
+  flex-direction: column;
+  gap: 3px;
+  min-width: 58px;
+  min-height: 64px;
+  padding: 6px 5px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.actions .action--mix {
+  min-width: 76px;
+  background: #f6c318;
+  font-size: 1rem;
+}
+.action--mix .btn-icon { width: 28px; height: 28px; }
+.action--mix[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+
+@media (max-width: 400px) {
+  .actions { gap: 4px; flex-wrap: nowrap; }
+  .actions .action { min-width: 50px; padding: 6px 3px; font-size: 0.72rem; }
+  .actions .action--mix { min-width: 66px; font-size: 0.95rem; }
+}
+
 /* ---- play screen ------------------------------------------------------------ */
 
 .play {
@@ -122,8 +148,16 @@
   cursor: not-allowed;
 }
 
+/* The level strip takes its height from the bowl. */
+.play.is-challenge { --bowl-size: clamp(148px, min(52vw, calc(100vh - 552px)), 310px); }
+@supports (height: 1dvh) {
+  .play.is-challenge { --bowl-size: clamp(148px, min(52vw, calc(100dvh - 552px)), 310px); }
+}
+
 /* Framed storybook studio surface around the mixing bowl. */
 .stage-frame {
+  position: relative;
+  overflow: hidden;
   width: min(100%, 720px);
   padding: clamp(14px, 3vw, 24px) clamp(12px, 3vw, 28px);
   border-radius: 24px;
@@ -178,6 +212,9 @@
     inset 0 -6px 0 rgba(34, 50, 75, 0.08);
   transition: transform 0.2s ease;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: grab;
 }
 .bowl.is-drop-target { transform: scale(1.04); }
 
@@ -190,10 +227,11 @@
   background: var(--bowl-empty);
   border: 2.5px solid rgba(34, 50, 75, 0.22);
   box-shadow: inset 0 8px 14px rgba(34, 50, 75, 0.14);
-  transition: background-color 0.55s ease;
 }
 
-/* Wet highlight, painted above the splashes so new drops sit "in" the paint. */
+.paint canvas { display: block; width: 100%; height: 100%; }
+
+/* Wet highlight above the paint. */
 .paint::after {
   content: "";
   position: absolute;
@@ -201,16 +239,19 @@
   border-radius: 50%;
   background: radial-gradient(ellipse 30% 18% at 32% 24%, rgba(255, 255, 255, 0.58), transparent 70%);
   pointer-events: none;
-  z-index: 2;
 }
 
-.splash {
+/* Placed, turned and sized by js/app.js; the stage frame clips the handle. */
+.knife {
   position: absolute;
-  width: 34%;
-  height: 34%;
-  border-radius: 50%;
-  z-index: 1;
-  pointer-events: none;
+  touch-action: none;
+  cursor: grab;
+}
+.knife.is-nudging { animation: knife-wiggle 0.7s ease-in-out 3; }
+
+@keyframes knife-wiggle {
+  25% { translate: -7px 3px; }
+  75% { translate: 7px -3px; }
 }
 
 .bowl.is-full { animation: wobble 0.4s ease; }
@@ -240,7 +281,7 @@
   justify-content: center;
   gap: 6px;
   min-height: 18px;
-  max-width: 260px;
+  max-width: 290px; /* a full bowl's 12 dots in one row, so the bowl never shifts */
 }
 
 .dot {
@@ -467,9 +508,20 @@
   .pot.is-hinted .jar,
   .bowl.is-full,
   .bowl.is-matched { animation: none; }
-  .paint,
   .bowl,
   .jar { transition: none; }
+  /* Still marks in place of the wobble, the pop and the nudge. */
+  .bowl.is-full { outline: 5px dashed var(--ink); outline-offset: 3px; }
+  .bowl.is-matched { outline: 6px solid var(--go); outline-offset: 3px; }
+  .action--mix.is-nudging { outline: 4px solid var(--ink); outline-offset: 3px; }
+}
+
+/* Short phones: the bowl is already at its smallest, so the space around it gives way. */
+@media (orientation: portrait) and (max-height: 720px) {
+  .play { gap: 5px; }
+  .stage-frame { padding-block: 9px; }
+  .levels { padding: 7px 6px; }
+  .readout { gap: 5px; }
 }
 
 /* Landscape phones are too short to stack everything: the tabs join the top row, the pots
@@ -498,12 +550,17 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-content: center;
-    column-gap: 18px;
+    gap: 4px 12px;
   }
-  .stage-frame { width: auto; padding: 12px 16px; }
-  .levels { flex: 0 0 100%; }
-  .target { width: clamp(72px, 13vw, 120px); }
-  .readout { width: clamp(140px, 24vw, 260px); }
+  .play.is-challenge { --bowl-size: clamp(120px, calc(100vh - 210px), 240px); }
+  .stage-frame { width: auto; padding: 10px; }
+  .stage { gap: 14px; }
+  .levels { flex: 0 0 100%; padding: 7px 6px; }
+  .target { width: clamp(72px, 11vw, 120px); }
+  .readout { width: clamp(200px, 26vw, 260px); gap: 4px; }
+  .actions { gap: 4px; }
+  .actions .action { min-width: 52px; padding: 6px 4px; font-size: 0.72rem; }
+  .actions .action--mix { min-width: 64px; }
   .shelf {
     grid-area: shelf;
     position: static;

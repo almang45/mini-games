@@ -4,11 +4,16 @@ A paint-mixing toy for young kids. It's static HTML/CSS/JS with no build step
 and no server: open `index.html` directly in a browser.
 
 There are five paint pots: red, yellow, blue, white and black. Tap a pot, or
-drag a drop from it onto the bowl, and the bowl turns into the mixed color.
-The game says the color's name aloud, in Indonesian or English, so kids who
-can't read yet can play too. **Ups** removes the last drop and **Kosongkan**
-empties the bowl. The bowl holds at most 12 drops.
+drag a drop from it onto the bowl. Drops land as separate blobs, and the child
+mixes them with a palette knife. Once the paint is one color, the game says its
+name aloud, in Indonesian or English, so kids who can't read yet can play too.
+**Ups** removes the last drop and **Kosongkan** empties the bowl. The bowl
+holds at most 12 drops.
 
+- **The palette knife:** drag it through the paint (or tap the bowl for one
+  stroke, or press **Aduk** to mix it all). The blade picks paint up and lays it
+  down in streaks and ridges that blend step by step. The more drops, the bigger
+  the knife, the thicker the paint on its blade and the slower it moves.
 - **Bebas (free play):** mix anything. A mix that lands on one of the 28
   named colors is added to the color book.
 - **Tantangan (challenges):** 21 levels in four stages: secondary colors,
@@ -46,6 +51,26 @@ color"). The test suite checks that no two named colors sit within 2×
 `MATCH_DISTANCE` of each other, so a single mix can never count as two
 different colors.
 
+## Mixing progress
+
+`js/stir.js` decides when a mix is done; the color itself always comes from
+`js/mix.js`. Only the distance the finger moves inside the paint counts, so
+holding still does nothing. A stroke is one bowl radius long: 2 drops take 2.4
+strokes and 12 drops take 7.9. A color is named, added to the book and compared
+with the challenge only once its mix is done.
+
+- One pigment alone has nothing to blend, so it is done at once.
+- A drop added to a finished mix is a new blob on top of the old color. That
+  takes about 2.5 to 3.5 strokes, however many drops are underneath.
+- **Ups** takes a blob out of an unfinished mix and leaves the rest as it is. In
+  a finished mix the bowl takes the color of the drops that are left.
+- With "reduce motion" on, the paint still smears under the finger, but nothing
+  moves by itself and **Aduk** shows the result at once.
+
+`js/paint.js` draws the paint as a 160×160 grid of cells that the browser scales
+to the bowl, so a frame costs the same on every screen. The animation loop stops
+as soon as nothing moves.
+
 ## Project layout
 
 ```
@@ -53,8 +78,10 @@ index.html          page shell: top bar, mode tabs, bowl, color book, pot shelf
 css/style.css       game styling, including the landscape-phone layout
 favicon.svg         three overlapping primaries with their mixes
 js/mix.js           pure mixing model, named colors and levels (no DOM)
-js/app.js           controller: pots (tap and drag), modes, saving
-js/test/mix.test.js plain Node test script
+js/stir.js          pure mixing progress and knife size per drop count (no DOM)
+js/paint.js         draws the paint and the knife on canvas
+js/app.js           controller: pots, knife (drag, tap, button), modes, saving
+js/test/*.test.js   plain Node test scripts
 ```
 
 The table, top bar, toggles, tabs, buttons, toast, speech and sound effects
@@ -62,8 +89,9 @@ come from `../shared/kids/kids.css` and `../shared/kids/kids.js`, shared with
 the other Kids games. Several of them load `js/mix.js` too, so a color has
 the same name and shade everywhere.
 
-`js/mix.js` uses the same small UMD pattern as `card-games/js/core/*.js`:
-`module.exports` under Node and `window.MIX` in the browser.
+`js/mix.js` and `js/stir.js` use the same small UMD pattern as
+`card-games/js/core/*.js`: `module.exports` under Node, `window.MIX` and
+`window.STIR` in the browser.
 
 Run the tests from inside this folder:
 `for f in js/test/*.test.js; do node "$f" || exit 1; done`
@@ -74,7 +102,7 @@ Color names are read aloud with the browser's Web Speech API, using an
 `id-ID` or `en-US` voice when the device has one. iPads and Android tablets
 usually have an Indonesian voice. On a desktop without one, the browser reads
 the words with its default voice. Sound effects are synthesized with Web
-Audio, so the game has no audio files. Both start on the first tap, because
+Audio, including the soft scrape of the knife, so the game has no audio files. Both start on the first tap, because
 iOS blocks audio until the user has interacted with the page. The speaker
 button mutes both.
 
@@ -86,4 +114,7 @@ released away from the bowl), undo and empty, the 12-drop limit, clearing a
 challenge, the hint, keeping separate bowls per tab, the color book, the
 language switch and progress surviving a reload. It also confirmed that the
 page fits without scrolling, and that the pot shelf never covers the bowl,
-on tablets and phones in both orientations, down to 360×640 and 667×375.
+on tablets and phones in both orientations, down to 360×640 and 667×375. For
+the palette knife it also covered mixing by dragging, by tapping and by keyboard,
+switching tabs in the middle of a mix, reduced motion, and a cancelled touch, a
+second finger, a rotation and a hidden page during a stroke.
