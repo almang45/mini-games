@@ -30,13 +30,28 @@
 
   <nav class="modes" role="tablist" data-i18n-label="modes">
     <button type="button" role="tab" class="mode" data-mode="free" aria-selected="true" aria-controls="screenPlay">
-      <span aria-hidden="true">🎨</span> <span data-i18n="modeFree">Bebas</span>
+      <svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H13a1.5 1.5 0 0 1 0-3h3.5A4.5 4.5 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="8" cy="10" r="1.4" fill="currentColor"/>
+        <circle cx="11.5" cy="7.5" r="1.4" fill="currentColor"/>
+        <circle cx="15.5" cy="9" r="1.4" fill="currentColor"/>
+      </svg>
+      <span data-i18n="modeFree">Bebas</span>
     </button>
     <button type="button" role="tab" class="mode" data-mode="challenge" aria-selected="false" aria-controls="screenPlay">
-      <span aria-hidden="true">🎯</span> <span data-i18n="modeChallenge">Tantangan</span>
+      <svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
+      </svg>
+      <span data-i18n="modeChallenge">Tantangan</span>
     </button>
     <button type="button" role="tab" class="mode" data-mode="book" aria-selected="false" aria-controls="screenBook">
-      <span aria-hidden="true">📖</span> <span data-i18n="modeBook">Buku Warna</span>
+      <svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 5.5 C7 4.5 10 5 12 6.8 C14 5 17 4.5 20 5.5 V18.5 C17 17.5 14 18 12 19.5 C10 18 7 17.5 4 18.5 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M12 6.8 V19.5" stroke="currentColor" stroke-width="2.2"/>
+      </svg>
+      <span data-i18n="modeBook">Buku Warna</span>
     </button>
   </nav>
 
@@ -44,16 +59,18 @@
     <section class="play" id="screenPlay" role="tabpanel">
       <div class="levels" id="levels" hidden></div>
 
-      <div class="stage">
-        <div class="target" id="target" hidden>
-          <div class="target-swatch" id="targetSwatch"></div>
-          <p class="target-label" data-i18n="makeThis">Buat warna ini</p>
-          <p class="target-name" id="targetName"></p>
-          <div class="dots dots--hint" id="hintDots" hidden></div>
-        </div>
+      <div class="stage-frame">
+        <div class="stage">
+          <div class="target" id="target" hidden>
+            <div class="target-swatch" id="targetSwatch"></div>
+            <p class="target-label" data-i18n="makeThis">Buat warna ini</p>
+            <p class="target-name" id="targetName"></p>
+            <div class="dots dots--hint" id="hintDots" hidden></div>
+          </div>
 
-        <div class="bowl" id="bowl">
-          <div class="paint" id="paint"></div>
+          <div class="bowl" id="bowl">
+            <div class="paint" id="paint"></div>
+          </div>
         </div>
       </div>
 
@@ -63,11 +80,24 @@
 
         <div class="actions">
           <button type="button" class="action" id="btnUndo">
-            <span aria-hidden="true">↶</span> <span data-i18n="undo">Ups</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 7 L4 12 L9 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 12 H15 A4.5 4.5 0 0 1 15 21 H12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <span data-i18n="undo">Ups</span>
           </button>
-          <button type="button" class="action" id="btnEmpty" data-i18n="empty">Kosongkan</button>
+          <button type="button" class="action" id="btnEmpty">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 7 H19 M9 7 V5 H15 V7 M7 7 L8 19 H16 L17 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-i18n="empty">Kosongkan</span>
+          </button>
           <button type="button" class="action" id="btnHint" hidden>
-            <span aria-hidden="true">💡</span> <span data-i18n="hint">Petunjuk</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3.5 A6 6 0 0 0 8.5 14.4 V16.5 H15.5 V14.4 A6 6 0 0 0 12 3.5 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M9.5 19.5 H14.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span data-i18n="hint">Petunjuk</span>
           </button>
           <button type="button" class="action action--go" id="btnNext" hidden data-i18n="next">Lanjut</button>
         </div>
